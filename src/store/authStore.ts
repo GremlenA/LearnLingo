@@ -13,11 +13,12 @@ import type { User } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
 import { db } from '../firebase/getFirestore';
 
-// 1. СОЗДАЕМ СТРОГИЙ ИНТЕРФЕЙС ДЛЯ ДАННЫХ ПОЛЬЗОВАТЕЛЯ
 export interface UserData {
   uid: string;
   email: string | null;
   displayName: string | null;
+  firstName?: string; // Добавлено
+  lastName?: string;  // Добавлено
   photoURL?: string | null;
   role: 'student' | 'teacher';
   createdAt: string;
@@ -31,21 +32,19 @@ export interface UserData {
     lessons_balance: number;
   };
   
-  // === НОВЫЕ ПОЛЯ ДЛЯ ONBOARDING ===
-  hasCompletedOnboarding: boolean; // Флаг прохождения попапа
+  hasCompletedOnboarding: boolean; 
   nativeLanguage?: string;
   country?: string;
   age?: string | number; 
   gender?: 'Male' | 'Female' | 'Other' | string;
-  learningGoals?: string;      // Для студента
-  topicsOfInterest?: string[]; // Для студента
-  shortBio?: string;           // Для учителя
+  learningGoals?: string;      
+  topicsOfInterest?: string[]; 
+  shortBio?: string;           
   contactMethod?: 'Phone' | 'Telegram' | 'WhatsApp';
-  phoneNumber?: string;
-  [key: string]: any; // Оставляем возможность для extraData
+  phone?: string;
+  [key: string]: any; 
 }
 
-// 2.AuthState 
 interface AuthState {
   user: User | null;
   userRole: 'student' | 'teacher' | null;
@@ -54,7 +53,7 @@ interface AuthState {
   isLoading: boolean;
   setUser: (user: User | null) => void;
   setGoogleToken: (token: string | null) => void;
-  updateUserData: (newData: Partial<UserData>) => void; // Partial означает, что обновлять можно часть полей
+  updateUserData: (newData: Partial<UserData>) => void; 
   registerWithEmail: (email: string, pass: string, role: 'student' | 'teacher', name: string, extraData?: any) => Promise<void>;
   loginWithEmail: (email: string, pass: string) => Promise<void>;
   loginWithGoogle: (roleForNewUser?: 'student' | 'teacher') => Promise<void>;
@@ -103,15 +102,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
     
+    // В Firebase Auth записываем объединенное Имя + Фамилия
     await updateProfile(user, { displayName: name });
     
     const userDataToSave: UserData = {
       uid: user.uid,
       email: user.email,
       displayName: name,
+      firstName: extraData.firstName || "", // Сохраняем раздельно для профиля
+      lastName: extraData.lastName || "",   // Сохраняем раздельно для профиля
       role: role,
       createdAt: new Date().toISOString(),
-      hasCompletedOnboarding: false, // <-- ПО УМОЛЧАНИЮ FALSE (НОВИЧОК)
+      hasCompletedOnboarding: false, 
       favorites: [],
       stats: {
         completed_lessons_total: 0,
@@ -128,8 +130,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     if (role === 'teacher') {
       const teacherCardData = {
-        name: name,
-        surname: "", 
+        name: extraData.firstName || name,  // Берем чистое имя
+        surname: extraData.lastName || "",  // Берем чистую фамилию
         languages: extraData.language ? [extraData.language] : ["English"], 
         levels: extraData.level ? [extraData.level] : ["B2 Upper-Intermediate"], 
         price_per_hour: Number(extraData.price) || 0, 
@@ -172,10 +174,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
          uid: user.uid,
          email: user.email,
          displayName: user.displayName,
+         firstName: user.displayName?.split(' ')[0] || "",
+         lastName: user.displayName?.split(' ').slice(1).join(' ') || "",
          photoURL: user.photoURL,
          role: roleForNewUser,
          createdAt: new Date().toISOString(),
-         hasCompletedOnboarding: false, // <-- ДЛЯ НОВЫХ ПОЛЬЗОВАТЕЛЕЙ GOOGLE
+         hasCompletedOnboarding: false,
          favorites: [],
          stats: {
            completed_lessons_total: 0,
@@ -206,10 +210,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
          uid: user.uid,
          email: user.email,
          displayName: user.displayName,
+         firstName: user.displayName?.split(' ')[0] || "",
+         lastName: user.displayName?.split(' ').slice(1).join(' ') || "",
          photoURL: user.photoURL,
          role: roleForNewUser,
          createdAt: new Date().toISOString(),
-         hasCompletedOnboarding: false, // <-- ДЛЯ НОВЫХ ПОЛЬЗОВАТЕЛЕЙ FACEBOOK
+         hasCompletedOnboarding: false,
          favorites: [],
          stats: {
            completed_lessons_total: 0,

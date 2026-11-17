@@ -5,20 +5,19 @@ import css from './Register.module.css';
 import { registerSchema } from "../../schemas/authSchemas"; 
 import { toast } from "react-hot-toast";
 
-// Берем стор
 import { useAuthStore } from '../../store/authStore';
-
 import closeImg from "../../assets/images/close.svg";
 
 interface RegisterProps {
   closeModal: () => void;
 }
 
-// 1. Расширяем интерфейс формы (делаем поля необязательными, так как они нужны только учителю)
+// Интерфейс формы: разделенные поля имени и фамилии
 interface IForm {
   email: string;
   password: string;
-  name: string;
+  firstName: string;
+  lastName: string;
   language?: string;
   level?: string;
   price?: number;
@@ -27,7 +26,6 @@ interface IForm {
 export const Register: React.FC<RegisterProps> = ({ closeModal }) => {
   const [selectedRole, setSelectedRole] = useState<'student' | 'teacher'>('student');
   
-  // Достаем нашу мощную функцию из стора
   const { registerWithEmail } = useAuthStore();
 
   useEffect(() => {
@@ -59,25 +57,33 @@ export const Register: React.FC<RegisterProps> = ({ closeModal }) => {
     formState: { errors } 
   } = useForm<IForm>({
     mode: "onChange",
-    resolver: yupResolver(registerSchema)
+    resolver: yupResolver(registerSchema) as any 
   });
 
   const onSubmit: SubmitHandler<IForm> = async (data) => {
     try {
-      // 2. Собираем дополнительные данные, если выбрана роль учителя
+      // Формируем полное имя для стандартного профиля Firebase (Auth)
+      const fullName = `${data.firstName} ${data.lastName}`.trim();
+
+      // Собираем extraData для базы данных Firestore
       const extraData = selectedRole === 'teacher' 
         ? { 
+            firstName: data.firstName,
+            lastName: data.lastName,
             language: data.language || 'English', 
             level: data.level || 'B2 Upper-Intermediate',
             price: data.price || 0
           } 
-        : {};
+        : {
+            firstName: data.firstName,
+            lastName: data.lastName,
+          };
 
-      // 3. Передаем extraData пятым аргументом
-      await registerWithEmail(data.email, data.password, selectedRole, data.name, extraData);
+      // Передаем данные в Zustand Store
+      await registerWithEmail(data.email, data.password, selectedRole, fullName, extraData);
 
       closeModal();
-      toast.success(`Вітаємо, ${data.name}! Реєстрація успішна.`);
+      toast.success(`Вітаємо, ${data.firstName}! Реєстрація успішна.`);
     } catch (error: any) {
       let customErrorMessage = "Сталася невідома помилка. Спробуйте пізніше.";
 
@@ -142,13 +148,30 @@ export const Register: React.FC<RegisterProps> = ({ closeModal }) => {
         </div>
 
         <form className={css.inputs} onSubmit={handleSubmit(onSubmit)}>
-          <input 
-            className={css.inputField}
-            type="text" 
-            placeholder="Name" 
-            {...register('name')} 
-          />
-          {errors.name && <p className={css.errorText}>{errors.name.message}</p>}
+          
+          <div style={{ display: 'flex', gap: '16px', width: '100%' }}>
+            <div style={{ flex: 1 }}>
+              <input 
+                className={css.inputField}
+                type="text" 
+                placeholder="First Name" 
+                {...register('firstName')} 
+                style={{ width: '100%' }}
+              />
+              {errors.firstName && <p className={css.errorText}>{errors.firstName.message}</p>}
+            </div>
+            
+            <div style={{ flex: 1 }}>
+              <input 
+                className={css.inputField}
+                type="text" 
+                placeholder="Last Name" 
+                {...register('lastName')} 
+                style={{ width: '100%' }}
+              />
+              {errors.lastName && <p className={css.errorText}>{errors.lastName.message}</p>}
+            </div>
+          </div>
           
           <input 
             className={css.inputField}
@@ -166,32 +189,34 @@ export const Register: React.FC<RegisterProps> = ({ closeModal }) => {
           />
           {errors.password && <p className={css.errorText}>{errors.password.message}</p>}
           
-          {/* 4. ДОБАВЛЯЕМ НОВЫЕ ПОЛЯ ТОЛЬКО ДЛЯ УЧИТЕЛЯ */}
-          {selectedRole === 'teacher' && (
-            <div className={css.teacherFieldsContainer}>
-              <h3 className={css.teacherFieldsTitle}>Teacher Details</h3>
-              <div className={css.teacherInputsRow}>
+          {/* ПЛАВНАЯ ОБЕРТКА (Анимация выезжания) */}
+          <div className={`${css.teacherFieldsWrapper} ${selectedRole === 'teacher' ? css.expanded : ''}`}>
+            <div className={css.teacherFieldsInner}>
+              <div className={css.teacherFieldsContainer}>
+                <h3 className={css.teacherFieldsTitle}>Teacher Details</h3>
+                <div className={css.teacherInputsRow}>
+                  <input 
+                    className={`${css.inputField} ${css.halfWidth}`}
+                    type="text" 
+                    placeholder="Language (e.g. English)" 
+                    {...register('language')} 
+                  />
+                  <input 
+                    className={`${css.inputField} ${css.halfWidth}`}
+                    type="number" 
+                    placeholder="Price/hr ($)" 
+                    {...register('price')} 
+                  />
+                </div>
                 <input 
-                  className={`${css.inputField} ${css.halfWidth}`}
+                  className={css.inputField}
                   type="text" 
-                  placeholder="Language (e.g. English)" 
-                  {...register('language')} 
-                />
-                <input 
-                  className={`${css.inputField} ${css.halfWidth}`}
-                  type="number" 
-                  placeholder="Price/hr ($)" 
-                  {...register('price')} 
+                  placeholder="Level (e.g. B2 Upper-Intermediate)" 
+                  {...register('level')} 
                 />
               </div>
-              <input 
-                className={css.inputField}
-                type="text" 
-                placeholder="Level (e.g. B2 Upper-Intermediate)" 
-                {...register('level')} 
-              />
             </div>
-          )}
+          </div>
 
           <button 
             type="submit" 

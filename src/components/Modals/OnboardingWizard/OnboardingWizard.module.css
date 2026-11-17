@@ -1,0 +1,233 @@
+/* Базовый Overlay (темный фон поверх сайта) */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(18, 20, 23, 0.8);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+/* Белая карточка по центру */
+.modalCard {
+  background-color: #ffffff;
+  border-radius: 24px;
+  padding: 40px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+/* Прогресс-бар */
+.progressBar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.progressStep {
+  height: 4px;
+  flex: 1;
+  background-color: #E8E8E9;
+  border-radius: 2px;
+}
+
+.activeStep {
+  background-color: #F4C550;
+}
+
+/* Типографика */
+.stepCounter {
+  font-family: 'Roboto', sans-serif;
+  font-size: 14px;
+  color: #8A8A89;
+  margin-bottom: 16px;
+  margin-top: 0;
+}
+
+.title {
+  font-family: 'Roboto', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  color: #121417;
+}
+
+.subtitle {
+  font-family: 'Roboto', sans-serif;
+  font-size: 16px;
+  color: #8A8A89;
+  margin: 0 0 32px 0;
+}
+
+/* Контейнеры полей */
+.stepContent {
+  min-height: 250px; /* Предотвращает прыжки высоты модалки при смене шагов */
+  margin-bottom: 32px;
+}
+
+.formContainer {
+  display: flex;
+  flex-direction: column;
+}
+
+.fieldsGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  font-family: 'Roboto', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #121417;
+}
+
+.optional {
+  color: #8A8A89;
+  font-weight: 400;
+  margin-left: 4px;
+}
+
+/* Стандартные поля ввода */
+.input {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid #E8E8E9;
+  border-radius: 12px;
+  font-size: 16px;
+  box-sizing: border-box;
+  font-family: 'Roboto', sans-serif;
+  outline: none;
+  transition: border-color 0.2s ease;
+  background-color: #ffffff;
+}
+
+.input:focus {
+  border-color: #F4C550;
+}
+
+.textarea {
+  min-height: 140px;
+  resize: none;
+  padding: 16px;
+}
+
+.charCount {
+  font-family: 'Roboto', sans-serif;
+  font-size: 12px;
+  color: #8A8A89;
+  text-align: right;
+  margin-top: 4px;
+}
+
+.hintText {
+  font-family: 'Roboto', sans-serif;
+  font-size: 12px;
+  color: #8A8A89;
+  margin-top: 4px;
+  margin-bottom: 0;
+}
+
+/* Кастомные кнопки-пилюли (Radio & Checkbox) */
+.pillsContainer {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.pillsContainerWrap {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap; /* Позволяет кнопкам переноситься на новую строку */
+  width: 100%;
+}
+
+.pill {
+  flex: 1 1 auto;
+  text-align: center;
+  padding: 12px 20px;
+  border: 1px solid #E8E8E9;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: 'Roboto', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: #121417;
+  background-color: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.pill:hover {
+  background-color: #F8F8F8;
+}
+
+.pillActive {
+  border-color: #F4C550;
+  background-color: #FFFBEB;
+}
+
+.hiddenRadio {
+  display: none;
+}
+
+/* Навигация (Next / Back) */
+.actions {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.backBtn {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid #E8E8E9;
+  background-color: transparent;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #8A8A89;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.backBtn:hover {
+  background-color: #F8F8F8;
+}
+
+.nextBtn {
+  flex: 1;
+  padding: 16px;
+  border: none;
+  background-color: #F4C550;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #121417;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nextBtn:hover {
+  background-color: #e3b542;
+}
+
+.nextBtn:disabled {
+  background-color: #E8E8E9;
+  color: #8A8A89;
+  cursor: not-allowed;
+}

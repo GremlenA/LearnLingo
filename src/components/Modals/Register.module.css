@@ -1,203 +1,240 @@
-.backdrop
-{
+.backdrop {
     position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
+    top: 0; 
+    left: 0; 
+    right: 0; 
+    bottom: 0;
     background-color: rgba(0, 0, 0, 0.5);
     display: flex;
     justify-content: center;
     align-items: center;
     z-index: 1000;
+    padding: 20px; 
+    box-sizing: border-box;
 }
+
 .popUp {
     background-color: #FFFFFF;
     border-radius: 30px;
-    padding: 64px; 
+    padding: 40px 48px; 
     max-width: 438px; 
     width: 100%;
     display: flex;
     flex-direction: column;
     position: relative;
+    box-sizing: border-box; 
+    
+    max-height: 90vh; 
+    overflow-y: auto; 
 }
-.registerH2
-{
-color:#121417;
-font-weight: 500px;
-font-size: 40px;
-line-height: 48px;
-letter-spacing: -2%;
-font-family: 'Helvetica Neue', 'Roboto', 'Verdana', sans-serif;
-margin: 0 ;
-margin-bottom: 20px;
 
+.popUp::-webkit-scrollbar {
+    width: 6px;
 }
-.supportingText
-{
-    color:#121417CC ;
+.popUp::-webkit-scrollbar-thumb {
+    background-color: rgba(18, 20, 23, 0.2);
+    border-radius: 10px;
+}
+
+.registerH2 {
+    color: #121417;
+    font-weight: 500; 
+    font-size: 40px;
+    line-height: 48px;
+    letter-spacing: -2%;
+    font-family: 'Helvetica Neue', 'Roboto', 'Verdana', sans-serif;
+    margin: 0;
+    margin-bottom: 20px;
+}
+
+.supportingText {
+    color: rgba(18, 20, 23, 0.8); 
     font-size: 16px;
-    font-weight: 400px;
+    font-weight: 400; 
     font-family: 'Helvetica Neue', 'Roboto', 'Verdana', sans-serif;
     line-height: 22px;
     margin: 0; 
-    margin-bottom: 40px;
-    
+    margin-bottom: 32px;
 }
 
-.inputs
-{
-    gap: 18px;
+.inputs {
+    gap: 16px;
     display: flex;
     flex-direction: column;
 }
 
-.inputField
-{
-    border:1px ;
+.inputField {
+    border: 1px solid rgba(18, 20, 23, 0.1); 
     border-radius: 12px;
-    border-color: #1214171A 10% ;
-    padding:16px 18px;
+    padding: 16px 18px;
     width: 100%;
     box-sizing: border-box;
+    font-size: 16px;
+    font-family: 'Helvetica Neue', 'Roboto', 'Verdana', sans-serif;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.inputField:focus {
+    border-color: #F4C550;
 }
 
 .buttonRegister {
-
-  background-color: #F4C550;
-  border-radius: 12px;
-  font-family: 'Helvetica Neue', 'Roboto', 'Verdana', sans-serif;
-  font-weight: 700;
-  font-size: 18px;
-  line-height: 28px;
-  color: #121417;
-  width: 438px;
-  height: 60px;
-  
-
-  position: relative;
-  appearance: none;
-  border: none;
-  cursor: pointer;
-  outline: none;
-  overflow: hidden; 
-  z-index: 1; 
+    background-color: #F4C550;
+    border-radius: 12px;
+    font-family: 'Helvetica Neue', 'Roboto', 'Verdana', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 28px;
+    color: #121417;
+    
+    width: 100%; 
+    height: 60px;
+    margin-top: 8px; /* Отступ от полей */
+    
+    position: relative;
+    appearance: none;
+    border: none;
+    cursor: pointer;
+    outline: none;
+    overflow: hidden; 
+    z-index: 1; 
 }
 
-
 .buttonText {
-  position: relative;
-  pointer-events: none; 
-  z-index: 2; 
+    position: relative;
+    pointer-events: none; 
+    z-index: 2; 
 }
 
 .buttonRegister::before {
-  --size: 0;
-
-  content: '';
-  position: absolute;
-  left: var(--x, 50%); 
-  top: var(--y, 50%);
-  width: var(--size);
-  height: var(--size);
-  
-  background: radial-gradient(circle closest-side, #4405f7, transparent);
-  transform: translate(-50%, -50%);
-  transition: width .2s ease, height .2s ease;
-  z-index: -1; 
+    --size: 0;
+    content: '';
+    position: absolute;
+    left: var(--x, 50%); 
+    top: var(--y, 50%);
+    width: var(--size);
+    height: var(--size);
+    background: radial-gradient(circle closest-side, #4405f7, transparent);
+    transform: translate(-50%, -50%);
+    transition: width .2s ease, height .2s ease;
+    z-index: -1; 
 }
 
 .buttonRegister:hover::before {
-  --size: 400px;
+    --size: 400px;
 }
 
 .closeButton {
     position: absolute;
-    top: 20px; 
-    right: 20px; 
-    
-
+    top: 24px; 
+    right: 24px; 
     background: none;
     border: none;
     cursor: pointer;
     padding: 0;
-    
-
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-
 .closeButton:hover svg {
     opacity: 0.7; 
 }
 
-/* Контейнер для переключателей */
+/* Контейнер для переключателей ролей */
 .roleSelector {
-  display: flex;
-  gap: 16px;
-  margin-bottom: 24px;
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
 }
 
-/* Скрываем стандартные кружочки радио-кнопок, но оставляем их для доступности */
 .hiddenRadio {
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
 }
 
-/* Базовый стиль для "кнопки" (по сути это label) */
 .roleLabel {
-  flex: 1; /* Чтобы кнопки занимали равное пространство */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 12px;
-  border-radius: 12px;
-  border: 2px solid rgba(18, 20, 23, 0.1);
-  color: #121417;
-  font-size: 16px;
-  font-weight: 500;
-  cursor: pointer;
-  background-color: transparent;
-  transition: all 0.2s ease;
-  font-family: 'Helvetica Neue', 'Roboto', 'Verdana', sans-serif;
+    flex: 1; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 4px; 
+    border-radius: 12px;
+    border: 2px solid rgba(18, 20, 23, 0.1);
+    color: #121417;
+    font-size: 15px; 
+    font-weight: 500;
+    cursor: pointer;
+    background-color: transparent;
+    transition: all 0.2s ease;
+    font-family: 'Helvetica Neue', 'Roboto', 'Verdana', sans-serif;
+    
+    white-space: nowrap; /* Защита от переноса при font-weight 600 */
 }
 
 .roleLabel:hover {
-  border-color: #F4C550;
-  background-color: #FBE9BA; /* Легкий желтый при наведении */
+    border-color: #F4C550;
+    background-color: #FFFBEB; 
 }
 
-/* Стиль для активной (выбранной) кнопки */
 .activeRole {
-  background-color: #F4C550;
-  border-color: #F4C550;
-  font-weight: 600;
-  font-family: 'Helvetica Neue', 'Roboto', 'Verdana', sans-serif;
+    background-color: #F4C550;
+    border-color: #F4C550;
+    font-weight: 600;
+}
+
+
+/* --- ПЛАВНАЯ АНИМАЦИЯ РАСКРЫТИЯ ПОЛЕЙ УЧИТЕЛЯ (CSS Grid Trick) --- */
+.teacherFieldsWrapper {
+    display: grid;
+    grid-template-rows: 0fr; 
+    transition: grid-template-rows 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+    width: 100%;
+}
+
+.expanded {
+    grid-template-rows: 1fr;
+}
+
+.teacherFieldsInner {
+    overflow: hidden; 
+    min-height: 0; 
 }
 
 .teacherFieldsContainer {
-  display: flex;
-  flex-direction: column;
-  gap: 18px; /* Расстояние между инпутами, как в основной форме */
-  margin-top: 8px;
-  padding-top: 16px;
-  border-top: 1px dashed rgba(18, 20, 23, 0.2); /* Легкий разделитель */
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 8px;
+    padding-top: 16px;
+    padding-bottom: 8px; 
+    border-top: 1px dashed rgba(18, 20, 23, 0.2); 
 }
 
 .teacherFieldsTitle {
-  font-size: 16px;
-  font-weight: 500;
-  color: #121417;
-  margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    color: #121417;
+    margin: 0;
+    font-family: 'Helvetica Neue', 'Roboto', 'Verdana', sans-serif;
 }
 
 .teacherInputsRow {
-  display: flex;
-  gap: 16px;
-  width: 100%;
+    display: flex;
+    gap: 16px;
+    width: 100%;
 }
 
 .halfWidth {
-  flex: 1; /* Инпуты в ряду займут по 50% ширины */
+    flex: 1; 
+}
+
+.errorText {
+    color: #ef4444; 
+    font-size: 12px;
+    margin: 4px 0 0 4px;
+    font-family: 'Helvetica Neue', 'Roboto', 'Verdana', sans-serif;
 }

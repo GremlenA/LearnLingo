@@ -15,10 +15,8 @@ export const loginSchema = yup.object({
 });
 
 export const registerSchema = yup.object({
-  name: yup
-    .string()
-    .required('Name is required')
-    .min(2, 'Name must be at least 2 characters'),
+ firstName: yup.string().required("First name is required"),
+lastName: yup.string().required("Last name is required"),
   email: yup
     .string()
     .required('Email is required')
