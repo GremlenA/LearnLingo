@@ -1,0 +1,69 @@
+.card {
+  background: #FFFFFF;
+  border: 1px solid rgba(18, 20, 23, 0.1); /* Нежная граница */
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.authorInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Круглая аватарка с инициалами */
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: #E2E8F0; /* Мягкий сизо-серый цвет фона */
+  color: #121417;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 16px;
+  font-family: 'Helvetica Neue', 'Roboto', sans-serif;
+}
+
+.nameAndRating {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.authorName {
+  color: #121417;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: 'Helvetica Neue', 'Roboto', sans-serif;
+}
+
+.starsContainer {
+  display: flex;
+  gap: 4px;
+}
+
+.date {
+  color: rgba(18, 20, 23, 0.5);
+  font-size: 14px;
+  font-weight: 400;
+  font-family: 'Helvetica Neue', 'Roboto', sans-serif;
+}
+
+.text {
+  color: #121417;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  margin: 0;
+  font-family: 'Helvetica Neue', 'Roboto', sans-serif;
+}

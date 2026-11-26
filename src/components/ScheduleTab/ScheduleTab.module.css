@@ -1,12 +1,70 @@
+/* --- ГЛАВНЫЙ КОНТЕЙНЕР --- */
 .tabContainer {
   margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px; /* Расстояние между статистикой, фильтрами и списком */
 }
 
+/* --- GRID ДЛЯ СТАТИСТИКИ --- */
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* 3 колонки для 3 карточек */
+  gap: 24px;
+}
+
+.statCard {
+  background: #FFFFFF;
+  border: 1px solid rgba(18, 20, 23, 0.1);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Принудительно задаем современный шрифт без засечек */
+  font-family: 'Helvetica Neue', 'Roboto', sans-serif; 
+}
+
+.statTitle {
+  color: rgba(18, 20, 23, 0.5);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.statValue, .statValueWithIcon {
+  color: #121417;
+  font-size: 40px; /* Крупный размер для цифр */
+  font-weight: 700; /* Жирное начертание */
+  line-height: 1.1;
+  letter-spacing: -1px;
+}
+
+.statValueWithIcon {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.statSubtitle {
+  color: rgba(18, 20, 23, 0.5);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.statSubtitleGreen {
+  color: #1E8E3E;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* --- УПРАВЛЕНИЕ И ФИЛЬТРЫ --- */
 .controlsRow {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 24px;
+  flex-wrap: wrap; /* Позволяет блокам переноситься на узких экранах */
+  gap: 16px;
 }
 
 .filters {
@@ -24,6 +82,10 @@
   font-size: 14px;
   cursor: pointer;
   transition: 0.2s;
+}
+
+.filterBtn:hover {
+  background: rgba(18, 20, 23, 0.05);
 }
 
 .filterBtn.active {
@@ -47,8 +109,120 @@
   background-color: #E2B33E;
 }
 
+/* --- СПИСОК УРОКОВ --- */
 .lessonsList {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+/* --- АДАПТИВНОСТЬ --- */
+@media (max-width: 1024px) {
+  .statsGrid {
+    /* На планшетах можно оставить 3, или сделать 1, если не влезает */
+    grid-template-columns: repeat(3, 1fr); 
+  }
+}
+
+@media (max-width: 768px) {
+  .statsGrid {
+    grid-template-columns: 1fr; /* На мобильных выстраиваем карточки друг под другом */
+  }
+  .filters {
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 4px;
+  }
+  .createBtn {
+    width: 100%;
+  }
+}
+/* --- ОВЕРЛЕЙ (Фон) --- */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.5); /* Полупрозрачный черный */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000; /* Поверх всего */
+}
+
+/* --- САМО ОКНО --- */
+.modalContainer {
+  background: #FFFFFF;
+  border-radius: 20px; /* Как на макете */
+  padding: 32px;
+  width: 100%;
+  max-width: 480px; /* Ширина модалки */
+  box-shadow: 0px 8px 30px rgba(0, 0, 0, 0.12);
+  position: relative;
+  /* Анимация появления */
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- ШАПКА --- */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #121417;
+  font-family: 'Helvetica Neue', 'Roboto', sans-serif;
+}
+
+.closeButton {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #121417;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 50%;
+  transition: background-color 0.2s;
+}
+
+.closeButton:hover {
+  background-color: rgba(18, 20, 23, 0.05);
+}
+
+/* --- ИНПУТЫ И СЕЛЕКТЫ --- */
+.selectStudent, .linkInput {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid rgba(18, 20, 23, 0.2);
+  border-radius: 12px;
+  font-size: 16px;
+  color: #121417;
+  margin-bottom: 12px;
+  outline: none;
+  transition: border-color 0.2s;
+  background-color: #FFFFFF;
+}
+
+.selectStudent:focus, .linkInput:focus {
+  border-color: #F4C550;
+}
+
+.helperText {
+  font-size: 12px;
+  color: rgba(18, 20, 23, 0.5);
+  margin-top: -4px;
+  margin-bottom: 24px;
 }

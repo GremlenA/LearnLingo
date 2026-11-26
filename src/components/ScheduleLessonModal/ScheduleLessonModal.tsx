@@ -1,24 +1,24 @@
 import React, { useState } from 'react';
 import css from './ScheduleLessonModal.module.css';
 import { useAuthStore } from '../../store/authStore';
-import { useTeacherStore } from '../../store/teacherStore'; // Подключаем стор преподавателя
 import { createMeetLink } from '../../api/googleCalendar';
 import { collection, addDoc } from 'firebase/firestore';
 import { db } from '../../firebase/getFirestore'; 
+import closeImg from "../../assets/images/close.svg"; 
 
 interface ScheduleLessonModalProps {
   onClose: () => void;
+  // Массив студентов передается из родительского компонента (ScheduleTab)
+  students: any[]; 
 }
 
-export const ScheduleLessonModal: React.FC<ScheduleLessonModalProps> = ({ onClose }) => {
+export const ScheduleLessonModal: React.FC<ScheduleLessonModalProps> = ({ onClose, students }) => {
   const { user, googleAccessToken } = useAuthStore();
-  const { myStudents } = useTeacherStore(); // Достаем массив учеников
   
   const [currentMonth, setCurrentMonth] = useState(new Date(2026, 9, 1)); 
   const [selectedDate, setSelectedDate] = useState<number | null>(15);
   const [selectedTime, setSelectedTime] = useState<string>('18:00'); 
   
-  // В selectedStudent теперь будет храниться ID ученика
   const [selectedStudent, setSelectedStudent] = useState<string>(''); 
   const [manualMeetingUrl, setManualMeetingUrl] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -32,6 +32,12 @@ export const ScheduleLessonModal: React.FC<ScheduleLessonModalProps> = ({ onClos
   const daysArray = Array.from({ length: daysInMonth }, (_, i) => i + 1);
   const emptyDaysArray = Array.from({ length: emptyDaysOffset }, (_, i) => i);
   const monthName = currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+  const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.target === e.currentTarget) {
+      onClose();
+    }
+  };
 
   const handleConfirm = async () => {
     if (!selectedDate || !selectedTime || !selectedStudent) {
@@ -62,21 +68,29 @@ export const ScheduleLessonModal: React.FC<ScheduleLessonModalProps> = ({ onClos
         finalMeetUrl = generatedUrl;
       }
 
-      // Находим имя выбранного ученика по его ID из массива
-      const studentInfo = myStudents.find((s: any) => (s.uid || s.id) === selectedStudent);
-      const studentName = studentInfo?.displayName || studentInfo?.name || "Student";
+      // Ищем студента в массиве
+      const studentInfo = students.find((s: any) => (s.uid || s.id) === selectedStudent);
+      
+      // ИСПОЛЬЗУЕМ правильные поля: fullName для имени, language для цели
+      const studentName = studentInfo?.fullName || studentInfo?.displayName || studentInfo?.name || studentInfo?.cachedName || "Student";
+      const studentReason = studentInfo?.language || studentInfo?.cachedReason || "General learning"; 
 
-      // Создаем документ урока
+      const dayOfWeek = weekDays[(lessonDateTime.getDay() + 6) % 7]; 
+      const monthStr = lessonDateTime.toLocaleDateString('en-US', { month: 'short' });
+      const timeStr = lessonDateTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+      const formattedDateStr = `${dayOfWeek}, ${monthStr} ${selectedDate} • ${timeStr}`;
+
       await addDoc(collection(db, 'lessons'), {
         teacherId: user?.uid,
-        studentId: selectedStudent, // Сохраняем реальный ID
-        studentName: studentName,   // Сохраняем реальное имя
-        subject: "English",
-        lessonType: "Regular Lesson",
+        studentId: selectedStudent, 
+        studentName: studentName,   
+        courseType: `English • ${studentReason}`, 
+        goal: studentReason,
+        dateStr: formattedDateStr, 
+        status: 'confirmed', 
+        meetingUrl: finalMeetUrl, 
         startTime: lessonDateTime.toISOString(),
         durationMinutes: 60,
-        meetingUrl: finalMeetUrl, 
-        status: 'scheduled', // Добавлен статус
         createdAt: new Date().toISOString()
       });
 
@@ -92,9 +106,15 @@ export const ScheduleLessonModal: React.FC<ScheduleLessonModalProps> = ({ onClos
   };
 
   return (
-    <div className={css.modalOverlay}>
+    <div className={css.modalOverlay} onClick={handleOverlayClick}>
       <div className={css.modalContainer}>
-        <h2 className={css.title}>Schedule lesson</h2>
+        
+        <div className={css.header}>
+          <h2 className={css.title}>Schedule lesson</h2>
+          <button type="button" className={css.closeButton} onClick={onClose}>
+             <img src={closeImg} alt="Close" />
+          </button>
+        </div>
         
         <div className={css.studentSelectWrapper}>
           <select 
@@ -103,12 +123,16 @@ export const ScheduleLessonModal: React.FC<ScheduleLessonModalProps> = ({ onClos
             onChange={(e) => setSelectedStudent(e.target.value)}
           >
              <option value="" disabled>Select student...</option>
-             {/* Динамический рендер учеников */}
-             {myStudents.map((student: any) => (
-               <option key={student.id || student.uid} value={student.uid || student.id}>
-                 {student.displayName || student.name || 'Unknown Student'}
-               </option>
-             ))}
+             {/* Рендерим студентов, проверяя поле fullName */}
+             {students && students.length > 0 ? (
+               students.map((student: any) => (
+                 <option key={student.id || student.uid} value={student.uid || student.id}>
+                   {student.fullName || student.displayName || student.name || student.cachedName || 'Unknown Student'}
+                 </option>
+               ))
+             ) : (
+               <option value="" disabled>No active students</option>
+             )}
           </select>
         </div>
 

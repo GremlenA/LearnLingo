@@ -95,16 +95,29 @@ export const BookLessonModal: React.FC<BookLessonProps> = ({
 
       // 1. Создаем запись о самом уроке в коллекции lessons
       const lessonRef = collection(db, 'lessons');
+      
+      // Формируем красивую строку даты для карточки (например: "Monday • 18:00")
+      const formattedDateStr = selectedDay && selectedTime 
+        ? `${selectedDay.charAt(0).toUpperCase() + selectedDay.slice(1)} • ${selectedTime}`
+        : 'Date not specified';
+
       await addDoc(lessonRef, {
         teacherId,
         studentId: user.uid,
-        studentName: data.fullName,
+        studentName: data.fullName, // Это пойдет в аватарку и имя
         studentEmail: data.email,
         studentPhone: data.phone,
-        reason: selectedReason,
+        
+        // Поля, которые ждет наша новая LessonCard:
+        courseType: `English • ${selectedReason}`, // Собираем тип курса
+        goal: selectedReason, // Цель студента
+        dateStr: formattedDateStr, // Красивая дата для карточки
+        
+        // ВНИМАНИЕ: Наша логика расписания ожидает статус 'pending' (ожидает подтверждения)
+        status: 'pending', 
+        
         day: selectedDay || 'Not specified',
         time: selectedTime || 'Not specified',
-        status: 'scheduled',
         createdAt: new Date().toISOString(),
       });
 

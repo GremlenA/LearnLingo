@@ -21,14 +21,44 @@
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
   max-height: 90vh;
   overflow-y: auto;
+  position: relative; /* Важно для правильного позиционирования внутренних элементов, если понадобится */
+}
+
+/* --- ШАПКА И КРЕСТИК --- */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
 }
 
 .title {
-  margin: 0 0 24px 0;
+  margin: 0; /* Убрали нижний отступ, так как теперь он задается в .header */
   font-size: 24px;
   font-weight: 700;
   color: #121417;
   font-family: 'Roboto', sans-serif;
+}
+
+.closeButton {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background-color 0.2s;
+}
+
+.closeButton:hover {
+  background-color: rgba(18, 20, 23, 0.05);
+}
+
+.closeButton img {
+  width: 24px;
+  height: 24px;
 }
 
 /* Стили для селекта ученика */

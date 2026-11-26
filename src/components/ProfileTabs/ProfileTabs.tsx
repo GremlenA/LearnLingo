@@ -1,4 +1,4 @@
-import React from "react"; // хук useState здесь больше не нужен
+import React from "react"; 
 import { useAuthStore } from "../../store/authStore";
 import { useTeacherStore } from "../../store/teacherStore";
 import { useTeacherStudents } from "../../hooks/useTeacherStudents"; 
@@ -8,6 +8,8 @@ import { ScheduleTab } from '../ScheduleTab/ScheduleTab';
 import { SettingsTab } from "../Settings/SettingsTab";
 import { MyStudentsTab } from '../MyStudents/MyStudentsTab';
 
+import { ReviewsTab } from "../Reviews/ReviewsTab";
+
 interface ProfileTabsProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
@@ -15,12 +17,17 @@ interface ProfileTabsProps {
 
 export const ProfileTabs: React.FC<ProfileTabsProps> = ({ activeTab, setActiveTab }) => {
   const { userData, userRole, user } = useAuthStore();
-  const { upcomingLessons, reviews } = useTeacherStore();
+  // Убираем reviews из teacherStore, так как их там нет
+  const { upcomingLessons } = useTeacherStore(); 
   const { students } = useTeacherStudents(user?.uid);
+  
+  // ДОСТАЕМ РЕАЛЬНЫЕ ОТЗЫВЫ ИЗ ПРОФИЛЯ (userData)
+  const reviews = userData?.reviews || [];
+  
   const studentsCount = students.length; 
   const favoritesCount = userData?.favorites?.length || 0;
   const scheduleCount = upcomingLessons?.length || 0;
-  const reviewsCount = reviews?.length || 0;
+  const reviewsCount = reviews.length; // Теперь тут будет правильная цифра
 
   const studentTabs = [
     { id: "progress", label: "📊 Learning Progress" },
@@ -43,7 +50,8 @@ export const ProfileTabs: React.FC<ProfileTabsProps> = ({ activeTab, setActiveTa
       switch (activeTab) {
         case "schedule": return <ScheduleTab />; 
         case "students": return <MyStudentsTab />;
-        case "reviews": return <div className={css.tabPanel}>Здесь будут отзывы (Reviews)</div>;
+        // ПЕРЕДАЕМ НАШИ ОТЗЫВЫ В КОМПОНЕНТ
+        case "reviews": return <ReviewsTab reviews={reviews} />;
         case "earnings": return <div className={css.tabPanel}>Здесь будет статистика доходов (Earnings)</div>;
         case "settings": return <SettingsTab />; 
         default: return <ScheduleTab />;

@@ -12,7 +12,6 @@ interface RegisterProps {
   closeModal: () => void;
 }
 
-// Интерфейс формы: разделенные поля имени и фамилии
 interface IForm {
   email: string;
   password: string;
@@ -62,10 +61,8 @@ export const Register: React.FC<RegisterProps> = ({ closeModal }) => {
 
   const onSubmit: SubmitHandler<IForm> = async (data) => {
     try {
-      // Формируем полное имя для стандартного профиля Firebase (Auth)
       const fullName = `${data.firstName} ${data.lastName}`.trim();
 
-      // Собираем extraData для базы данных Firestore
       const extraData = selectedRole === 'teacher' 
         ? { 
             firstName: data.firstName,
@@ -79,7 +76,6 @@ export const Register: React.FC<RegisterProps> = ({ closeModal }) => {
             lastName: data.lastName,
           };
 
-      // Передаем данные в Zustand Store
       await registerWithEmail(data.email, data.password, selectedRole, fullName, extraData);
 
       closeModal();
@@ -189,18 +185,25 @@ export const Register: React.FC<RegisterProps> = ({ closeModal }) => {
           />
           {errors.password && <p className={css.errorText}>{errors.password.message}</p>}
           
-          {/* ПЛАВНАЯ ОБЕРТКА (Анимация выезжания) */}
           <div className={`${css.teacherFieldsWrapper} ${selectedRole === 'teacher' ? css.expanded : ''}`}>
             <div className={css.teacherFieldsInner}>
               <div className={css.teacherFieldsContainer}>
                 <h3 className={css.teacherFieldsTitle}>Teacher Details</h3>
                 <div className={css.teacherInputsRow}>
-                  <input 
+                  
+                  {/* ВЫПАДАЮЩИЙ СПИСОК: Language */}
+                  <select 
                     className={`${css.inputField} ${css.halfWidth}`}
-                    type="text" 
-                    placeholder="Language (e.g. English)" 
                     {...register('language')} 
-                  />
+                  >
+                    <option value="" disabled selected>Language</option>
+                    <option value="English">English</option>
+                    <option value="Spanish">Spanish</option>
+                    <option value="French">French</option>
+                    <option value="German">German</option>
+                    <option value="Ukrainian">Ukrainian</option>
+                  </select>
+
                   <input 
                     className={`${css.inputField} ${css.halfWidth}`}
                     type="number" 
@@ -208,12 +211,21 @@ export const Register: React.FC<RegisterProps> = ({ closeModal }) => {
                     {...register('price')} 
                   />
                 </div>
-                <input 
+                
+                {/* ВЫПАДАЮЩИЙ СПИСОК: Level */}
+                <select 
                   className={css.inputField}
-                  type="text" 
-                  placeholder="Level (e.g. B2 Upper-Intermediate)" 
                   {...register('level')} 
-                />
+                >
+                  <option value="" disabled selected>Select Level</option>
+                  <option value="A1 Beginner">A1 Beginner</option>
+                  <option value="A2 Elementary">A2 Elementary</option>
+                  <option value="B1 Intermediate">B1 Intermediate</option>
+                  <option value="B2 Upper-Intermediate">B2 Upper-Intermediate</option>
+                  <option value="C1 Advanced">C1 Advanced</option>
+                  <option value="C2 Proficient">C2 Proficient</option>
+                </select>
+
               </div>
             </div>
           </div>

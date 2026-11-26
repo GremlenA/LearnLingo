@@ -11,15 +11,14 @@ import { useAuthStore } from "./store/authStore.ts";
 import { OnboardingWizard } from "./components/Modals/OnboardingWizard/OnboardingWizard.tsx";
 
 function App() {
-  // 2. Достаем функцию initAuth вместо setUser
   const { initAuth, user, userData, isLoading } = useAuthStore();
-  // Проверяем, нужно ли показывать онбординг
+  
   const shouldShowOnboarding =
     !isLoading && user && userData && userData.hasCompletedOnboarding === false;
+    
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
 
-  // 3. Вызываем initAuth при монтировании. Стор сам во всем разберется!
   useEffect(() => {
     initAuth();
   }, [initAuth]);
@@ -73,6 +72,7 @@ function App() {
         }}
       />
       {shouldShowOnboarding && <OnboardingWizard />}
+      
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/teachers" element={<TeachersPage />} />

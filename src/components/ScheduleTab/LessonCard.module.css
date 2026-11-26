@@ -1,0 +1,212 @@
+.cardWrapper {
+  background: #FFFFFF;
+  border: 1px solid rgba(18, 20, 23, 0.1);
+  border-radius: 16px;
+  padding: 24px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Helvetica Neue', 'Roboto', sans-serif;
+  gap: 24px;
+}
+
+/* --- 1. Левая секция (Инфо) --- */
+.infoSection {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1.5;
+}
+
+.avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #A0C3D2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: #121417;
+  flex-shrink: 0;
+}
+
+.textDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.studentName {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #121417;
+}
+
+.courseType {
+  font-size: 14px;
+  color: rgba(18, 20, 23, 0.5);
+}
+
+.dateText {
+  font-size: 14px;
+  font-weight: 500;
+  color: #121417;
+  margin-top: 4px;
+}
+
+/* --- 2. Центральная секция (Статус) --- */
+.statusSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  width: fit-content;
+}
+
+.badgeConfirmed {
+  background: #E6F4EA;
+  color: #1E8E3E;
+}
+
+.badgePending {
+  background: #FEF7E0;
+  color: #E37400;
+}
+
+.badgeCompleted {
+  background: #F1F3F4;
+  color: #5F6368;
+}
+
+.badgeCanceled {
+  background: #FCE8E6;
+  color: #D93025;
+}
+
+.goalText {
+  font-size: 14px;
+  color: #121417;
+}
+
+/* --- 3. Правая секция (Кнопки в один ряд) --- */
+.actionsSection {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+
+.btnPrimary {
+  background-color: #F4C550;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #121417;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.2s;
+}
+
+.btnPrimary:hover {
+  opacity: 0.8;
+}
+
+.btnOutline {
+  background-color: transparent;
+  border: 1px solid rgba(18, 20, 23, 0.2);
+  border-radius: 12px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #121417;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.btnOutline:hover {
+  background-color: rgba(18, 20, 23, 0.05);
+}
+
+/* --- Адаптивность --- */
+@media (max-width: 1024px) {
+  .cardWrapper {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .infoSection, .statusSection, .actionsSection {
+    width: 100%;
+    flex: none;
+  }
+  .actionsSection {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+}
+.btnPrimary {
+  background-color: #F4C550;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #121417;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.2s;
+}
+
+.btnPrimary:hover {
+  opacity: 0.8;
+}
+
+.btnOutline {
+  background-color: transparent;
+  border: 1px solid rgba(18, 20, 23, 0.2);
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #121417;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.btnOutline:hover {
+  background-color: rgba(18, 20, 23, 0.05);
+}
+
+.btnDanger {
+  background-color: transparent;
+  border: 1px solid rgba(217, 48, 37, 0.3);
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #D93025;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.btnDanger:hover {
+  background-color: #FCE8E6;
+}

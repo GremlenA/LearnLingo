@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { collection, query, where, getDocs } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase/getFirestore'; 
 
 interface TeacherState {
@@ -8,6 +8,7 @@ interface TeacherState {
   reviews: any[];
   isLoading: boolean;
   fetchTeacherData: (teacherId: string) => Promise<void>;
+  updateLessonStatus: (lessonId: string, newStatus: string) => Promise<void>;
 }
 
 export const useTeacherStore = create<TeacherState>((set) => ({
@@ -40,5 +41,31 @@ export const useTeacherStore = create<TeacherState>((set) => ({
       console.error("Ошибка при загрузке данных преподавателя:", error);
       set({ isLoading: false });
     }
+  },
+  
+
+  updateLessonStatus: async (lessonId: string, newStatus: string) => {
+    try {
+      // А) Обновляем документ в базе Firebase
+      const lessonRef = doc(db, 'lessons', lessonId);
+      await updateDoc(lessonRef, { 
+        status: newStatus 
+      });
+
+      // Б) Мгновенно обновляем локальный стейт, чтобы UI отреагировал без перезагрузки
+      set((state) => ({
+        upcomingLessons: state.upcomingLessons.map((lesson) => 
+          lesson.id === lessonId ? { ...lesson, status: newStatus } : lesson
+        )
+      }));
+      
+    } catch (error) {
+      console.error("Ошибка при обновлении статуса урока:", error);
+    }
+    addNewLesson: (lesson: any) => {
+    set((state) => ({
+      upcomingLessons: [lesson, ...state.upcomingLessons]
+    }));
+  }
   }
 }));

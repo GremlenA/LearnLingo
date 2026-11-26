@@ -1,0 +1,103 @@
+.statsContainer {
+  display: flex;
+  background: #FFFFFF;
+  border: 1px solid rgba(18, 20, 23, 0.1); /* Нежная рамка, как у ReviewCard */
+  border-radius: 16px;
+  padding: 32px;
+  margin-bottom: 32px;
+  gap: 64px; /* Расстояние между левым (цифра) и правым (полоски) блоками */
+  align-items: center;
+}
+
+/* --- ЛЕВАЯ ЧАСТЬ --- */
+.overallRating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 140px;
+}
+
+.bigNumber {
+  color: #121417;
+  font-size: 64px;
+  font-weight: 500;
+  line-height: 1;
+  font-family: 'Helvetica Neue', 'Roboto', sans-serif;
+  letter-spacing: -2%;
+}
+
+.starsContainer {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.reviewsCount {
+  color: rgba(18, 20, 23, 0.5);
+  font-size: 16px;
+  font-family: 'Helvetica Neue', 'Roboto', sans-serif;
+}
+
+/* --- ПРАВАЯ ЧАСТЬ (ПОЛОСКИ) --- */
+.progressBarsWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px; /* Отступы между строками рейтинга */
+  flex: 1; /* Занимает всё оставшееся пространство справа */
+}
+
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.rowLabel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 24px;
+  color: #121417;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: 'Helvetica Neue', 'Roboto', sans-serif;
+}
+
+/* Серый фон полоски (Track) */
+.barTrack {
+  flex: 1; /* Полоска тянется на всю доступную ширину */
+  height: 8px;
+  background-color: rgba(18, 20, 23, 0.05); /* Очень светлый серый */
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+/* Желтая заливка (Fill) */
+.barFill {
+  height: 100%;
+  background-color: #F4C550;
+  border-radius: 4px;
+  transition: width 0.5s ease-in-out; /* Плавная анимация при загрузке данных */
+}
+
+.rowCount {
+  min-width: 20px;
+  text-align: right;
+  color: rgba(18, 20, 23, 0.5);
+  font-size: 14px;
+  font-family: 'Helvetica Neue', 'Roboto', sans-serif;
+}
+
+/* Адаптивность для мобилок: складываем блоки друг под друга */
+@media (max-width: 768px) {
+  .statsContainer {
+    flex-direction: column;
+    gap: 32px;
+    padding: 24px;
+  }
+  
+  .progressBarsWrapper {
+    width: 100%;
+  }
+}

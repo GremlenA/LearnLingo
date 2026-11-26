@@ -1,0 +1,130 @@
+import React from 'react';
+import { useTeacherStore } from '../../store/teacherStore';
+import css from './LessonCard.module.css';
+
+interface LessonCardProps {
+  lesson: any;
+}
+
+const getInitials = (name: string) => {
+  if (!name) return 'S';
+  const parts = name.trim().split(' ');
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return name.substring(0, 2).toUpperCase();
+};
+
+export const LessonCard: React.FC<LessonCardProps> = ({ lesson }) => {
+  const { updateLessonStatus } = useTeacherStore();
+
+  const { 
+    id, 
+    studentName = "Student", 
+    courseType = "English Lesson", 
+    dateStr = "Date not set", 
+    status = "pending", 
+    goal = "General" 
+  } = lesson;
+
+  const initials = getInitials(studentName);
+
+  const getStatusBadgeClass = () => {
+    switch (status) {
+      case 'confirmed': return css.badgeConfirmed;
+      case 'pending': return css.badgePending;
+      case 'completed': return css.badgeCompleted;
+      case 'canceled': return css.badgeCanceled;
+      default: return css.badgePending;
+    }
+  };
+
+  const getStatusText = () => {
+    switch (status) {
+      case 'confirmed': return '● Confirmed';
+      case 'pending': return '● Pending confirmation';
+      case 'completed': return '● Completed';
+      case 'canceled': return '● Canceled';
+      default: return status;
+    }
+  };
+
+  const handleCancel = () => {
+    const isConfirmed = window.confirm(`Cancel the lesson with ${studentName}?`);
+    if (isConfirmed) {
+      updateLessonStatus(id, 'canceled');
+    }
+  };
+
+  return (
+    <div className={css.cardWrapper}>
+      {/* 1. Левая часть: Аватарка и информация */}
+      <div className={css.infoSection}>
+        <div className={css.avatar}>{initials}</div>
+        <div className={css.textDetails}>
+          <h4 className={css.studentName}>{studentName}</h4>
+          <span className={css.courseType}>{courseType}</span>
+          <span className={css.dateText}>{dateStr}</span>
+        </div>
+      </div>
+
+      {/* 2. Центральная часть: Статус и цель */}
+      <div className={css.statusSection}>
+        <div className={`${css.statusBadge} ${getStatusBadgeClass()}`}>
+          {getStatusText()}
+        </div>
+        <span className={css.goalText}>Goal: {goal}</span>
+      </div>
+
+      {/* 3. Правая часть: Кнопки действий */}
+      <div className={css.actionsSection}>
+        {status === 'pending' && (
+          <>
+            <button 
+              className={css.btnPrimary} 
+              onClick={() => updateLessonStatus(id, 'confirmed')}
+            >
+              ✓ Confirm
+            </button>
+            <button 
+              className={css.btnOutline} 
+              onClick={handleCancel}
+            >
+              Decline
+            </button>
+          </>
+        )}
+
+        {status === 'confirmed' && (
+          <>
+            <button 
+              className={css.btnPrimary}
+              onClick={() => updateLessonStatus(id, 'completed')}
+            >
+              🎥 Join
+            </button>
+            <button className={css.btnOutline}>Reschedule</button>
+            <button className={css.btnOutline}>Message</button>
+            <button 
+              className={css.btnDanger} 
+              onClick={handleCancel}
+            >
+              Cancel
+            </button>
+          </>
+        )}
+
+        {status === 'completed' && (
+          <>
+            <button className={css.btnOutline}>View notes</button>
+            <button className={css.btnOutline}>Message</button>
+          </>
+        )}
+
+        {status === 'canceled' && (
+          <button className={css.btnOutline}>Message</button>
+        )}
+      </div>
+    </div>
+  );
+};
