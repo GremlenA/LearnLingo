@@ -1,0 +1,160 @@
+.card {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  background: #FBE9BA;
+  border-radius: 24px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+}
+
+.badgesRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  background: #FFFFFF;
+  color: #121417;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  color: #1E8E3E;
+  font-size: 10px;
+}
+
+.dotNeutral {
+  color: #8A8A8E;
+  font-size: 10px;
+}
+
+.studentRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.initials {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(18, 20, 23, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: #121417;
+  flex-shrink: 0;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.studentName {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #121417;
+  line-height: 1.25;
+}
+
+.courseSubtitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #121417;
+}
+
+.timeRange {
+  margin: 2px 0 0 0;
+  font-size: 13px;
+  color: rgba(18, 20, 23, 0.55);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.joinBtn {
+  background: #F4C550;
+  border: none;
+  border-radius: 12px;
+  padding: 13px 24px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #121417;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 0.2s;
+}
+
+.joinBtn:hover {
+  background: #E2B33E;
+}
+
+.rescheduleBtn {
+  background: #FFFFFF;
+  border: none;
+  border-radius: 12px;
+  padding: 13px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #121417;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.rescheduleBtn:hover {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.emptyContent {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #121417;
+}
+
+.emptyText {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(18, 20, 23, 0.7);
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .card {
+    width: 100%;
+    padding: 24px;
+  }
+}

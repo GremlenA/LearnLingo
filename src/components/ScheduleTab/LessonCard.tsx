@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTeacherStore } from '../../store/teacherStore';
+import { RescheduleLessonModal } from '../RescheduleLessonModal/RescheduleLessonModal';
 import css from './LessonCard.module.css';
 
 interface LessonCardProps {
@@ -8,7 +9,7 @@ interface LessonCardProps {
 
 const getInitials = (name: string) => {
   if (!name) return 'S';
-  const parts = name.trim().split(' ');
+  const parts = name.trim().split(/\s+/);
   if (parts.length >= 2) {
     return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
   }
@@ -17,14 +18,16 @@ const getInitials = (name: string) => {
 
 export const LessonCard: React.FC<LessonCardProps> = ({ lesson }) => {
   const { updateLessonStatus } = useTeacherStore();
+  const [isRescheduleOpen, setIsRescheduleOpen] = useState(false);
 
-  const { 
-    id, 
-    studentName = "Student", 
-    courseType = "English Lesson", 
-    dateStr = "Date not set", 
-    status = "pending", 
-    goal = "General" 
+  const {
+    id,
+    studentName = 'Student',
+    courseType = 'English Lesson',
+    dateStr = 'Date not set',
+    status = 'pending',
+    goal = 'General',
+    meetingUrl = '',
   } = lesson;
 
   const initials = getInitials(studentName);
@@ -49,82 +52,93 @@ export const LessonCard: React.FC<LessonCardProps> = ({ lesson }) => {
     }
   };
 
+  const handleJoin = () => {
+    const rawUrl = meetingUrl?.trim();
+    if (!rawUrl) {
+      alert('No meeting link is attached to this lesson.');
+      return;
+    }
+    const normalizedUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+    window.open(normalizedUrl, '_blank', 'noopener,noreferrer');
+  };
+
   const handleCancel = () => {
-    const isConfirmed = window.confirm(`Cancel the lesson with ${studentName}?`);
-    if (isConfirmed) {
+    if (window.confirm(`Cancel the lesson with ${studentName}?`)) {
       updateLessonStatus(id, 'canceled');
     }
   };
 
   return (
-    <div className={css.cardWrapper}>
-      {/* 1. Левая часть: Аватарка и информация */}
-      <div className={css.infoSection}>
-        <div className={css.avatar}>{initials}</div>
-        <div className={css.textDetails}>
-          <h4 className={css.studentName}>{studentName}</h4>
-          <span className={css.courseType}>{courseType}</span>
-          <span className={css.dateText}>{dateStr}</span>
+    <>
+      <div className={css.cardWrapper}>
+        <div className={css.infoSection}>
+          <div className={css.avatar}>{initials}</div>
+          <div className={css.textDetails}>
+            <h4 className={css.studentName}>{studentName}</h4>
+            <span className={css.courseType}>{courseType}</span>
+            <span className={css.dateText}>{dateStr}</span>
+          </div>
+        </div>
+
+        <div className={css.statusSection}>
+          <div className={`${css.statusBadge} ${getStatusBadgeClass()}`}>
+            {getStatusText()}
+          </div>
+          <span className={css.goalText}>Goal: {goal}</span>
+        </div>
+
+        <div className={css.actionsSection}>
+          {status === 'pending' && (
+            <>
+              <button
+                className={css.btnPrimary}
+                onClick={() => updateLessonStatus(id, 'confirmed')}
+              >
+                ✓ Confirm
+              </button>
+              <button className={css.btnOutline} onClick={handleCancel}>
+                Decline
+              </button>
+            </>
+          )}
+
+          {status === 'confirmed' && (
+            <>
+              <button className={css.btnPrimary} onClick={handleJoin}>
+                🎥 Join
+              </button>
+              <button
+                className={css.btnOutline}
+                onClick={() => setIsRescheduleOpen(true)}
+              >
+                Reschedule
+              </button>
+              <button className={css.btnOutline}>Message</button>
+              <button className={css.btnDanger} onClick={handleCancel}>
+                Cancel
+              </button>
+            </>
+          )}
+
+          {status === 'completed' && (
+            <>
+              <button className={css.btnOutline}>View notes</button>
+              <button className={css.btnOutline}>Message</button>
+            </>
+          )}
+
+          {status === 'canceled' && (
+            <button className={css.btnOutline}>Message</button>
+          )}
         </div>
       </div>
 
-      {/* 2. Центральная часть: Статус и цель */}
-      <div className={css.statusSection}>
-        <div className={`${css.statusBadge} ${getStatusBadgeClass()}`}>
-          {getStatusText()}
-        </div>
-        <span className={css.goalText}>Goal: {goal}</span>
-      </div>
-
-      {/* 3. Правая часть: Кнопки действий */}
-      <div className={css.actionsSection}>
-        {status === 'pending' && (
-          <>
-            <button 
-              className={css.btnPrimary} 
-              onClick={() => updateLessonStatus(id, 'confirmed')}
-            >
-              ✓ Confirm
-            </button>
-            <button 
-              className={css.btnOutline} 
-              onClick={handleCancel}
-            >
-              Decline
-            </button>
-          </>
-        )}
-
-        {status === 'confirmed' && (
-          <>
-            <button 
-              className={css.btnPrimary}
-              onClick={() => updateLessonStatus(id, 'completed')}
-            >
-              🎥 Join
-            </button>
-            <button className={css.btnOutline}>Reschedule</button>
-            <button className={css.btnOutline}>Message</button>
-            <button 
-              className={css.btnDanger} 
-              onClick={handleCancel}
-            >
-              Cancel
-            </button>
-          </>
-        )}
-
-        {status === 'completed' && (
-          <>
-            <button className={css.btnOutline}>View notes</button>
-            <button className={css.btnOutline}>Message</button>
-          </>
-        )}
-
-        {status === 'canceled' && (
-          <button className={css.btnOutline}>Message</button>
-        )}
-      </div>
-    </div>
+      {isRescheduleOpen && (
+        <RescheduleLessonModal
+          lesson={lesson}
+          onClose={() => setIsRescheduleOpen(false)}
+        />
+      )}
+    </>
   );
 };

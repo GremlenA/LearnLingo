@@ -1,0 +1,197 @@
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modalContainer {
+  background: #FFFFFF;
+  border-radius: 24px;
+  padding: 32px;
+  width: 400px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #121417;
+}
+
+.closeButton {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.closeButton:hover {
+  background-color: rgba(18, 20, 23, 0.05);
+}
+
+.closeButton img {
+  width: 24px;
+  height: 24px;
+}
+
+.subtitle {
+  margin: 0 0 20px 0;
+  font-size: 14px;
+  color: rgba(18, 20, 23, 0.7);
+}
+
+.monthNav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.monthHeader {
+  font-size: 16px;
+  font-weight: 700;
+  color: #121417;
+}
+
+.navButtons {
+  display: flex;
+  gap: 8px;
+}
+
+.navBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid #E5E7EB;
+  background: #FFFFFF;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.navBtn:hover {
+  background: #F8F9FA;
+}
+
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.weekDay {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: #8A8A8E;
+  margin-bottom: 4px;
+}
+
+.dayCell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #121417;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 12px;
+}
+
+.dayCell:hover:not(:empty) {
+  background: #F8F9FA;
+}
+
+.activeDay {
+  background: #F4C550 !important;
+  color: #121417;
+}
+
+.timeInputWrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.timeInputLabel {
+  font-size: 16px;
+  font-weight: 600;
+  color: #121417;
+}
+
+.timeInput {
+  padding: 10px 16px;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  font-size: 16px;
+  color: #121417;
+  outline: none;
+}
+
+.timeInput:focus {
+  border-color: #F4C550;
+}
+
+.actionButtons {
+  display: flex;
+  gap: 16px;
+}
+
+.confirmBtn, .cancelBtn {
+  flex: 1;
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.confirmBtn {
+  background: #F4C550;
+  border: none;
+  color: #121417;
+}
+
+.confirmBtn:hover:not(:disabled) {
+  background: #E2B33E;
+}
+
+.confirmBtn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.cancelBtn {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  color: #121417;
+}
+
+.cancelBtn:hover {
+  background: #F8F9FA;
+}
