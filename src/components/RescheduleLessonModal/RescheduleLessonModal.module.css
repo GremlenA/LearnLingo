@@ -16,6 +16,8 @@
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
   max-height: 90vh;
   overflow-y: auto;
+  font-family: 'Roboto', sans-serif;
+  color: #121417;
 }
 
 .header {
@@ -82,8 +84,10 @@
   border-radius: 8px;
   border: 1px solid #E5E7EB;
   background: #FFFFFF;
-  cursor: pointer;
+  font-family: inherit;
   font-size: 16px;
+  color: #121417;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -113,6 +117,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  font-family: inherit;
   font-size: 14px;
   font-weight: 600;
   color: #121417;
@@ -148,7 +153,9 @@
   padding: 10px 16px;
   border: 1px solid #E5E7EB;
   border-radius: 12px;
+  font-family: inherit;
   font-size: 16px;
+  font-weight: 500;
   color: #121417;
   outline: none;
 }
@@ -162,10 +169,12 @@
   gap: 16px;
 }
 
-.confirmBtn, .cancelBtn {
+.confirmBtn,
+.cancelBtn {
   flex: 1;
   padding: 14px;
   border-radius: 12px;
+  font-family: inherit;
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;

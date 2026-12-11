@@ -226,3 +226,8 @@
   margin-top: -4px;
   margin-bottom: 24px;
 }
+
+.growthPositive {
+  color: #1E8E3E;
+  font-weight: 600;
+}
