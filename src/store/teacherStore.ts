@@ -44,13 +44,19 @@ export const useTeacherStore = create<TeacherState>((set) => ({
   updateLessonStatus: async (lessonId: string, newStatus: string) => {
     try {
       const lessonRef = doc(db, 'lessons', lessonId);
+      const extraFields =
+        newStatus === 'completed' ? { completedAt: new Date().toISOString() } : {};
+
       await updateDoc(lessonRef, {
         status: newStatus,
+        ...extraFields,
       });
 
       set((state) => ({
         upcomingLessons: state.upcomingLessons.map((lesson) =>
-          lesson.id === lessonId ? { ...lesson, status: newStatus } : lesson
+          lesson.id === lessonId
+            ? { ...lesson, status: newStatus, ...extraFields }
+            : lesson
         ),
       }));
     } catch (error) {

@@ -34,21 +34,34 @@ export const LessonCard: React.FC<LessonCardProps> = ({ lesson }) => {
 
   const getStatusBadgeClass = () => {
     switch (status) {
-      case 'confirmed': return css.badgeConfirmed;
-      case 'pending': return css.badgePending;
-      case 'completed': return css.badgeCompleted;
-      case 'canceled': return css.badgeCanceled;
-      default: return css.badgePending;
+      case 'confirmed':
+      case 'scheduled':
+        return css.badgeConfirmed;
+      case 'pending':
+        return css.badgePending;
+      case 'completed':
+        return css.badgeCompleted;
+      case 'canceled':
+        return css.badgeCanceled;
+      default:
+        return css.badgePending;
     }
   };
 
   const getStatusText = () => {
     switch (status) {
-      case 'confirmed': return '● Confirmed';
-      case 'pending': return '● Pending confirmation';
-      case 'completed': return '● Completed';
-      case 'canceled': return '● Canceled';
-      default: return status;
+      case 'confirmed':
+        return '● Confirmed';
+      case 'scheduled':
+        return '● Scheduled';
+      case 'pending':
+        return '● Pending confirmation';
+      case 'completed':
+        return '● Completed';
+      case 'canceled':
+        return '● Canceled';
+      default:
+        return status;
     }
   };
 
@@ -62,11 +75,19 @@ export const LessonCard: React.FC<LessonCardProps> = ({ lesson }) => {
     window.open(normalizedUrl, '_blank', 'noopener,noreferrer');
   };
 
+  const handleComplete = () => {
+    if (window.confirm(`Mark the lesson with ${studentName} as completed?`)) {
+      updateLessonStatus(id, 'completed');
+    }
+  };
+
   const handleCancel = () => {
     if (window.confirm(`Cancel the lesson with ${studentName}?`)) {
       updateLessonStatus(id, 'canceled');
     }
   };
+
+  const isActiveLesson = status === 'confirmed' || status === 'scheduled';
 
   return (
     <>
@@ -91,44 +112,52 @@ export const LessonCard: React.FC<LessonCardProps> = ({ lesson }) => {
           {status === 'pending' && (
             <>
               <button
+                type="button"
                 className={css.btnPrimary}
                 onClick={() => updateLessonStatus(id, 'confirmed')}
               >
                 ✓ Confirm
               </button>
-              <button className={css.btnOutline} onClick={handleCancel}>
+              <button type="button" className={css.btnOutline} onClick={handleCancel}>
                 Decline
               </button>
             </>
           )}
 
-          {status === 'confirmed' && (
+          {isActiveLesson && (
             <>
-              <button className={css.btnPrimary} onClick={handleJoin}>
+              <button type="button" className={css.btnPrimary} onClick={handleJoin}>
                 🎥 Join
               </button>
+              <button type="button" className={css.btnSuccess} onClick={handleComplete}>
+                ✓ Complete
+              </button>
               <button
+                type="button"
                 className={css.btnOutline}
                 onClick={() => setIsRescheduleOpen(true)}
               >
                 Reschedule
               </button>
-              <button className={css.btnOutline}>Message</button>
-              <button className={css.btnDanger} onClick={handleCancel}>
+              <button type="button" className={css.btnOutline}>
+                Message
+              </button>
+              <button type="button" className={css.btnDanger} onClick={handleCancel}>
                 Cancel
               </button>
             </>
           )}
 
           {status === 'completed' && (
-            <>
-              <button className={css.btnOutline}>View notes</button>
-              <button className={css.btnOutline}>Message</button>
-            </>
+            <button type="button" className={css.btnOutline}>
+              Message
+            </button>
           )}
 
           {status === 'canceled' && (
-            <button className={css.btnOutline}>Message</button>
+            <button type="button" className={css.btnOutline}>
+              Message
+            </button>
           )}
         </div>
       </div>

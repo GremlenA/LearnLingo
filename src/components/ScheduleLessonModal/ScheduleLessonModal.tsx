@@ -1,105 +1,148 @@
-import React, { useState } from 'react';
-import css from './ScheduleLessonModal.module.css';
-import { useAuthStore } from '../../store/authStore';
-import { createMeetLink } from '../../api/googleCalendar';
+import React, { useState, useEffect } from 'react';
 import { collection, addDoc } from 'firebase/firestore';
-import { db } from '../../firebase/getFirestore'; 
-import closeImg from "../../assets/images/close.svg"; 
+import { db } from '../../firebase/getFirestore';
+import { useAuthStore } from '../../store/authStore';
+import { useTeacherStore } from '../../store/teacherStore';
+import closeImg from '../../assets/images/close.svg';
+import css from './ScheduleLessonModal.module.css';
 
 interface ScheduleLessonModalProps {
   onClose: () => void;
-  // Массив студентов передается из родительского компонента (ScheduleTab)
-  students: any[]; 
+  students: any[];
 }
 
-export const ScheduleLessonModal: React.FC<ScheduleLessonModalProps> = ({ onClose, students }) => {
-  const { user, googleAccessToken } = useAuthStore();
-  
-  const [currentMonth, setCurrentMonth] = useState(new Date(2026, 9, 1)); 
-  const [selectedDate, setSelectedDate] = useState<number | null>(15);
-  const [selectedTime, setSelectedTime] = useState<string>('18:00'); 
-  
-  const [selectedStudent, setSelectedStudent] = useState<string>(''); 
-  const [manualMeetingUrl, setManualMeetingUrl] = useState<string>('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+const getStudentDisplayName = (student: any): string => {
+  if (!student) return 'Student';
+  if (student.fullName?.trim()) return student.fullName.trim();
+  const combined = `${student.firstName || ''} ${student.lastName || ''}`.trim();
+  if (combined) return combined;
+  return student.displayName || student.name || student.email || 'Student';
+};
+
+export const ScheduleLessonModal: React.FC<ScheduleLessonModalProps> = ({
+  onClose,
+  students = [],
+}) => {
+  const { user, userData } = useAuthStore();
+  const { addNewLesson } = useTeacherStore();
+
+  const today = new Date();
+  const [currentMonth, setCurrentMonth] = useState(
+    new Date(today.getFullYear(), today.getMonth(), 1)
+  );
+  const [selectedDate, setSelectedDate] = useState<number>(today.getDate());
+  const [selectedTime, setSelectedTime] = useState<string>('18:00');
+  const [selectedStudentId, setSelectedStudentId] = useState<string>('');
+  const [meetingUrl, setMeetingUrl] = useState<string>('');
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (students.length > 0 && !selectedStudentId) {
+      setSelectedStudentId(students[0].uid || students[0].id || '');
+    }
+  }, [students, selectedStudentId]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const weekDaysShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-  const daysInMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0).getDate();
-  const firstDayOfMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1).getDay();
-  const emptyDaysOffset = (firstDayOfMonth + 6) % 7; 
-  
+  const daysInMonth = new Date(
+    currentMonth.getFullYear(),
+    currentMonth.getMonth() + 1,
+    0
+  ).getDate();
+  const firstDayOfMonth = new Date(
+    currentMonth.getFullYear(),
+    currentMonth.getMonth(),
+    1
+  ).getDay();
+  const emptyDaysOffset = (firstDayOfMonth + 6) % 7;
+
   const daysArray = Array.from({ length: daysInMonth }, (_, i) => i + 1);
   const emptyDaysArray = Array.from({ length: emptyDaysOffset }, (_, i) => i);
-  const monthName = currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const monthName = currentMonth.toLocaleDateString('en-US', {
+    month: 'long',
+    year: 'numeric',
+  });
 
-  const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget) {
-      onClose();
-    }
+  const handlePrevMonth = () => {
+    setCurrentMonth(
+      new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1)
+    );
   };
 
-  const handleConfirm = async () => {
-    if (!selectedDate || !selectedTime || !selectedStudent) {
-      alert("Please select a date, time, and student.");
-      return;
-    }
+  const handleNextMonth = () => {
+    setCurrentMonth(
+      new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1)
+    );
+  };
 
-    if (!googleAccessToken && !manualMeetingUrl.trim()) {
-      alert("Please provide a meeting link or log in with Google to auto-generate one.");
-      return;
-    }
+  const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.target === e.currentTarget) onClose();
+  };
+
+  const handleConfirm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user?.uid || !selectedStudentId || !selectedDate || !selectedTime) return;
 
     setIsSubmitting(true);
-
     try {
+      const selectedStudent = students.find(
+        (s) => (s.uid || s.id) === selectedStudentId
+      );
+      const studentName = getStudentDisplayName(selectedStudent);
+      const studentLanguage =
+        selectedStudent?.language || selectedStudent?.learningLanguage || 'English';
+
+      const teacherName =
+        userData?.firstName || userData?.lastName
+          ? `${userData?.firstName || ''} ${userData?.lastName || ''}`.trim()
+          : userData?.displayName || user?.displayName || 'Teacher';
+
       const [hours, minutes] = selectedTime.split(':').map(Number);
-      const lessonDateTime = new Date(currentMonth);
-      lessonDateTime.setDate(selectedDate);
-      lessonDateTime.setHours(hours, minutes, 0, 0);
+      const lessonDate = new Date(
+        currentMonth.getFullYear(),
+        currentMonth.getMonth(),
+        selectedDate,
+        hours,
+        minutes,
+        0,
+        0
+      );
 
-      let finalMeetUrl = manualMeetingUrl.trim();
+      const dayOfWeek = weekDaysShort[lessonDate.getDay()];
+      const monthStr = lessonDate.toLocaleDateString('en-US', { month: 'short' });
+      const formattedDateStr = `${dayOfWeek}, ${monthStr} ${selectedDate} • ${selectedTime}`;
 
-      if (googleAccessToken) {
-        const generatedUrl = await createMeetLink(googleAccessToken, lessonDateTime, 60, selectedStudent);
-        if (!generatedUrl) {
-          throw new Error("Failed to get Google Meet link.");
-        }
-        finalMeetUrl = generatedUrl;
-      }
-
-      // Ищем студента в массиве
-      const studentInfo = students.find((s: any) => (s.uid || s.id) === selectedStudent);
-      
-      // ИСПОЛЬЗУЕМ правильные поля: fullName для имени, language для цели
-      const studentName = studentInfo?.fullName || studentInfo?.displayName || studentInfo?.name || studentInfo?.cachedName || "Student";
-      const studentReason = studentInfo?.language || studentInfo?.cachedReason || "General learning"; 
-
-      const dayOfWeek = weekDays[(lessonDateTime.getDay() + 6) % 7]; 
-      const monthStr = lessonDateTime.toLocaleDateString('en-US', { month: 'short' });
-      const timeStr = lessonDateTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
-      const formattedDateStr = `${dayOfWeek}, ${monthStr} ${selectedDate} • ${timeStr}`;
-
-      await addDoc(collection(db, 'lessons'), {
-        teacherId: user?.uid,
-        studentId: selectedStudent, 
-        studentName: studentName,   
-        courseType: `English • ${studentReason}`, 
-        goal: studentReason,
-        dateStr: formattedDateStr, 
-        status: 'confirmed', 
-        meetingUrl: finalMeetUrl, 
-        startTime: lessonDateTime.toISOString(),
+      const newLessonData = {
+        teacherId: user.uid,
+        teacherName,
+        studentId: selectedStudentId,
+        studentName,
+        courseType: `${studentLanguage} Lesson`,
+        lessonType: 'Regular Lesson',
         durationMinutes: 60,
-        createdAt: new Date().toISOString()
-      });
+        goal: selectedStudent?.goal || studentLanguage || 'General',
+        meetingUrl: meetingUrl.trim(),
+        startTime: lessonDate.toISOString(),
+        dateStr: formattedDateStr,
+        status: 'scheduled',
+        createdAt: new Date().toISOString(),
+      };
 
-      alert("Lesson successfully scheduled!");
-      onClose(); 
-
+      const docRef = await addDoc(collection(db, 'lessons'), newLessonData);
+      addNewLesson({ id: docRef.id, ...newLessonData });
+      onClose();
     } catch (error) {
-      console.error("Error scheduling lesson:", error);
-      alert("An error occurred while scheduling the lesson.");
+      console.error('Error scheduling lesson:', error);
+      alert('Failed to schedule the lesson. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -107,62 +150,79 @@ export const ScheduleLessonModal: React.FC<ScheduleLessonModalProps> = ({ onClos
 
   return (
     <div className={css.modalOverlay} onClick={handleOverlayClick}>
-      <div className={css.modalContainer}>
-        
+      <form className={css.modalContainer} onSubmit={handleConfirm}>
         <div className={css.header}>
           <h2 className={css.title}>Schedule lesson</h2>
-          <button type="button" className={css.closeButton} onClick={onClose}>
-             <img src={closeImg} alt="Close" />
+          <button
+            type="button"
+            className={css.closeButton}
+            onClick={onClose}
+            aria-label="Close"
+          >
+            <img src={closeImg} alt="Close" />
           </button>
         </div>
-        
-        <div className={css.studentSelectWrapper}>
-          <select 
-            className={css.studentSelect} 
-            value={selectedStudent} 
-            onChange={(e) => setSelectedStudent(e.target.value)}
+
+        <div className={css.fieldGroup}>
+          <select
+            className={css.selectInput}
+            value={selectedStudentId}
+            onChange={(e) => setSelectedStudentId(e.target.value)}
+            required
           >
-             <option value="" disabled>Select student...</option>
-             {/* Рендерим студентов, проверяя поле fullName */}
-             {students && students.length > 0 ? (
-               students.map((student: any) => (
-                 <option key={student.id || student.uid} value={student.uid || student.id}>
-                   {student.fullName || student.displayName || student.name || student.cachedName || 'Unknown Student'}
-                 </option>
-               ))
-             ) : (
-               <option value="" disabled>No active students</option>
-             )}
+            {students.length === 0 ? (
+              <option value="">No students assigned</option>
+            ) : (
+              students.map((student) => {
+                const id = student.uid || student.id;
+                return (
+                  <option key={id} value={id}>
+                    {getStudentDisplayName(student)}
+                  </option>
+                );
+              })
+            )}
           </select>
         </div>
 
-        {!googleAccessToken && (
-          <div className={css.manualLinkWrapper}>
-            <input 
-              type="url"
-              className={css.manualLinkInput}
-              placeholder="Paste link (Zoom, Meet, Skype)"
-              value={manualMeetingUrl}
-              onChange={(e) => setManualMeetingUrl(e.target.value)}
-            />
-            <p className={css.helperText}>
-              Add meeting URL manually, since you are not logged in with Google.
-            </p>
-          </div>
-        )}
+        <div className={css.fieldGroup}>
+          <input
+            type="url"
+            className={css.urlInput}
+            placeholder="https://meet.google.com/..."
+            value={meetingUrl}
+            onChange={(e) => setMeetingUrl(e.target.value)}
+          />
+          <p className={css.helperText}>
+            Add meeting URL manually, since you are not logged in with Google.
+          </p>
+        </div>
 
-        <div className={css.monthHeader}>{monthName}</div>
+        <div className={css.monthNav}>
+          <span className={css.monthHeader}>{monthName}</span>
+          <div className={css.navButtons}>
+            <button type="button" className={css.navBtn} onClick={handlePrevMonth}>
+              ‹
+            </button>
+            <button type="button" className={css.navBtn} onClick={handleNextMonth}>
+              ›
+            </button>
+          </div>
+        </div>
 
         <div className={css.calendarGrid}>
-          {weekDays.map(day => (
-            <div key={day} className={css.weekDay}>{day}</div>
+          {weekDays.map((day) => (
+            <div key={day} className={css.weekDay}>
+              {day}
+            </div>
           ))}
-          {emptyDaysArray.map(step => (
+          {emptyDaysArray.map((step) => (
             <div key={`empty-${step}`} className={css.dayCell}></div>
           ))}
-          {daysArray.map(day => (
-            <button 
-              key={day} 
+          {daysArray.map((day) => (
+            <button
+              type="button"
+              key={day}
               className={`${css.dayCell} ${selectedDate === day ? css.activeDay : ''}`}
               onClick={() => setSelectedDate(day)}
             >
@@ -172,11 +232,13 @@ export const ScheduleLessonModal: React.FC<ScheduleLessonModalProps> = ({ onClos
         </div>
 
         <div className={css.timeInputWrapper}>
-          <label htmlFor="lessonTime" className={css.timeInputLabel}>Start time:</label>
-          <input 
-            type="time" 
-            id="lessonTime"
-            className={css.timeInput} 
+          <label htmlFor="lessonStartTime" className={css.timeInputLabel}>
+            Start time:
+          </label>
+          <input
+            type="time"
+            id="lessonStartTime"
+            className={css.timeInput}
             value={selectedTime}
             onChange={(e) => setSelectedTime(e.target.value)}
             required
@@ -184,18 +246,18 @@ export const ScheduleLessonModal: React.FC<ScheduleLessonModalProps> = ({ onClos
         </div>
 
         <div className={css.actionButtons}>
-          <button 
-            className={css.confirmBtn} 
-            onClick={handleConfirm} 
-            disabled={isSubmitting}
+          <button
+            type="submit"
+            className={css.confirmBtn}
+            disabled={isSubmitting || students.length === 0}
           >
-            {isSubmitting ? 'Creating...' : 'Confirm'}
+            {isSubmitting ? 'Saving...' : 'Confirm'}
           </button>
-          <button className={css.cancelBtn} onClick={onClose}>
+          <button type="button" className={css.cancelBtn} onClick={onClose}>
             Cancel
           </button>
         </div>
-      </div>
+      </form>
     </div>
   );
 };
