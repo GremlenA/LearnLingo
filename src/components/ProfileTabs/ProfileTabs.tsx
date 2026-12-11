@@ -9,6 +9,7 @@ import { SettingsTab } from "../Settings/SettingsTab";
 import { MyStudentsTab } from "../MyStudents/MyStudentsTab";
 import { ReviewsTab } from "../Reviews/ReviewsTab";
 import { FavoritesTab } from "../Favorites/FavoritesTab";
+import { MyLessonsTab } from "../MyLessons/MyLessonsTab";
 
 interface ProfileTabsProps {
   activeTab: string;
@@ -71,9 +72,7 @@ export const ProfileTabs: React.FC<ProfileTabsProps> = ({
         case "progress":
           return <ProgressTab />;
         case "lessons":
-          return (
-            <div className={css.tabPanel}>Здесь будут уроки студента</div>
-          );
+          return <MyLessonsTab />;
         case "favorites":
           return <FavoritesTab />;
         case "settings":

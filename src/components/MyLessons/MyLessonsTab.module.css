@@ -1,0 +1,103 @@
+.tabContainer {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  font-family: 'Roboto', sans-serif;
+}
+
+.controlsRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.filters {
+  display: flex;
+  gap: 12px;
+}
+
+.filterBtn {
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid #E5E7EB;
+  background-color: #FFFFFF;
+  color: #121417;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.filterBtn:hover {
+  background: rgba(18, 20, 23, 0.05);
+}
+
+.filterBtn.active {
+  background-color: #F4C550;
+  border-color: #F4C550;
+}
+
+.bookBtn {
+  background-color: #F4C550;
+  border-radius: 12px;
+  padding: 10px 20px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #121417;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.bookBtn:hover {
+  background-color: #FFDC86;
+}
+
+.lessonsList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.emptyState {
+  background: #FFFFFF;
+  border: 1px solid rgba(18, 20, 23, 0.1);
+  border-radius: 16px;
+  padding: 48px 24px;
+  text-align: center;
+  color: rgba(18, 20, 23, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.emptyText {
+  margin: 0;
+  font-size: 15px;
+}
+
+.findTeacherLink {
+  color: #121417;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .filters {
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 4px;
+  }
+
+  .bookBtn {
+    width: 100%;
+  }
+}

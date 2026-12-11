@@ -6,14 +6,20 @@ import css from './RescheduleLessonModal.module.css';
 interface RescheduleLessonModalProps {
   lesson: any;
   onClose: () => void;
+  roleView?: 'teacher' | 'student';
 }
 
-export const RescheduleLessonModal: React.FC<RescheduleLessonModalProps> = ({ lesson, onClose }) => {
+export const RescheduleLessonModal: React.FC<RescheduleLessonModalProps> = ({
+  lesson,
+  onClose,
+  roleView = 'teacher',
+}) => {
   const { rescheduleLesson } = useTeacherStore();
 
-  const initialDate = lesson?.startTime && !isNaN(new Date(lesson.startTime).getTime())
-    ? new Date(lesson.startTime)
-    : new Date();
+  const initialDate =
+    lesson?.startTime && !isNaN(new Date(lesson.startTime).getTime())
+      ? new Date(lesson.startTime)
+      : new Date();
 
   const [currentMonth, setCurrentMonth] = useState(
     new Date(initialDate.getFullYear(), initialDate.getMonth(), 1)
@@ -37,20 +43,35 @@ export const RescheduleLessonModal: React.FC<RescheduleLessonModalProps> = ({ le
   const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const weekDaysShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-  const daysInMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0).getDate();
-  const firstDayOfMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1).getDay();
+  const daysInMonth = new Date(
+    currentMonth.getFullYear(),
+    currentMonth.getMonth() + 1,
+    0
+  ).getDate();
+  const firstDayOfMonth = new Date(
+    currentMonth.getFullYear(),
+    currentMonth.getMonth(),
+    1
+  ).getDay();
   const emptyDaysOffset = (firstDayOfMonth + 6) % 7;
 
   const daysArray = Array.from({ length: daysInMonth }, (_, i) => i + 1);
   const emptyDaysArray = Array.from({ length: emptyDaysOffset }, (_, i) => i);
-  const monthName = currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const monthName = currentMonth.toLocaleDateString('en-US', {
+    month: 'long',
+    year: 'numeric',
+  });
 
   const handlePrevMonth = () => {
-    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1));
+    setCurrentMonth(
+      new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1)
+    );
   };
 
   const handleNextMonth = () => {
-    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1));
+    setCurrentMonth(
+      new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1)
+    );
   };
 
   const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -91,26 +112,45 @@ export const RescheduleLessonModal: React.FC<RescheduleLessonModalProps> = ({ le
       <div className={css.modalContainer}>
         <div className={css.header}>
           <h2 className={css.title}>Reschedule lesson</h2>
-          <button type="button" className={css.closeButton} onClick={onClose} aria-label="Close">
+          <button
+            type="button"
+            className={css.closeButton}
+            onClick={onClose}
+            aria-label="Close"
+          >
             <img src={closeImg} alt="Close" />
           </button>
         </div>
 
         <p className={css.subtitle}>
-          Student: <strong>{lesson.studentName || 'Student'}</strong>
+          {roleView === 'student' ? (
+            <>
+              Teacher: <strong>{lesson.teacherName || 'Teacher'}</strong>
+            </>
+          ) : (
+            <>
+              Student: <strong>{lesson.studentName || 'Student'}</strong>
+            </>
+          )}
         </p>
 
         <div className={css.monthNav}>
           <span className={css.monthHeader}>{monthName}</span>
           <div className={css.navButtons}>
-            <button type="button" className={css.navBtn} onClick={handlePrevMonth}>‹</button>
-            <button type="button" className={css.navBtn} onClick={handleNextMonth}>›</button>
+            <button type="button" className={css.navBtn} onClick={handlePrevMonth}>
+              ‹
+            </button>
+            <button type="button" className={css.navBtn} onClick={handleNextMonth}>
+              ›
+            </button>
           </div>
         </div>
 
         <div className={css.calendarGrid}>
           {weekDays.map((day) => (
-            <div key={day} className={css.weekDay}>{day}</div>
+            <div key={day} className={css.weekDay}>
+              {day}
+            </div>
           ))}
           {emptyDaysArray.map((step) => (
             <div key={`empty-${step}`} className={css.dayCell}></div>
@@ -128,7 +168,9 @@ export const RescheduleLessonModal: React.FC<RescheduleLessonModalProps> = ({ le
         </div>
 
         <div className={css.timeInputWrapper}>
-          <label htmlFor="rescheduleTime" className={css.timeInputLabel}>New start time:</label>
+          <label htmlFor="rescheduleTime" className={css.timeInputLabel}>
+            New start time:
+          </label>
           <input
             type="time"
             id="rescheduleTime"

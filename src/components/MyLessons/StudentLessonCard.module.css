@@ -1,0 +1,194 @@
+.cardWrapper {
+  background: #FFFFFF;
+  border: 1px solid rgba(18, 20, 23, 0.1);
+  border-radius: 16px;
+  padding: 20px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Roboto', sans-serif;
+  gap: 16px;
+}
+
+.infoSection {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1.3;
+  min-width: 0;
+}
+
+.avatar,
+.avatarImg {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.avatar {
+  background: #FBE9BA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: #121417;
+}
+
+.avatarImg {
+  object-fit: cover;
+  border: 2px solid #F4C550;
+}
+
+.textDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.teacherName {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #121417;
+}
+
+.courseType {
+  font-size: 14px;
+  color: rgba(18, 20, 23, 0.5);
+}
+
+.dateText {
+  font-size: 14px;
+  font-weight: 500;
+  color: #121417;
+  margin-top: 2px;
+}
+
+.statusSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 0.9;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  width: fit-content;
+}
+
+.badgeConfirmed {
+  background: #E6F4EA;
+  color: #1E8E3E;
+}
+
+.badgePending {
+  background: #FEF7E0;
+  color: #E37400;
+}
+
+.badgeCompleted {
+  background: #F1F3F4;
+  color: #5F6368;
+}
+
+.badgeCanceled {
+  background: #FCE8E6;
+  color: #D93025;
+}
+
+.goalText {
+  font-size: 14px;
+  color: #121417;
+}
+
+.actionsSection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+}
+
+.btnPrimary,
+.btnOutline,
+.btnOutlineLink,
+.btnDanger {
+  border-radius: 12px;
+  padding: 9px 16px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s, opacity 0.2s;
+}
+
+.btnPrimary {
+  background-color: #F4C550;
+  border: none;
+  color: #121417;
+}
+
+.btnPrimary:hover {
+  background-color: #FFDC86;
+}
+
+.btnOutline,
+.btnOutlineLink {
+  background-color: transparent;
+  border: 1px solid rgba(18, 20, 23, 0.2);
+  color: #121417;
+}
+
+.btnOutline:hover,
+.btnOutlineLink:hover {
+  background-color: rgba(18, 20, 23, 0.05);
+}
+
+.btnDanger {
+  background-color: transparent;
+  border: 1px solid rgba(217, 48, 37, 0.3);
+  color: #D93025;
+}
+
+.btnDanger:hover {
+  background-color: #FCE8E6;
+}
+
+.btnOutline:disabled,
+.btnDanger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1024px) {
+  .cardWrapper {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .infoSection,
+  .statusSection,
+  .actionsSection {
+    width: 100%;
+    flex: none;
+  }
+
+  .actionsSection {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+}
