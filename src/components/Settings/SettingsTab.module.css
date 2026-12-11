@@ -1,16 +1,79 @@
+.formContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  font-family: 'Roboto', sans-serif;
+}
+
+.extraFieldsContainer {
+  background: #FFFFFF;
+  border-radius: 24px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #121417;
+}
+
+.fieldsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fieldLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(18, 20, 23, 0.55);
+}
+
+.inputField {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 1px solid rgba(18, 20, 23, 0.15);
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 15px;
+  color: #121417;
+  background-color: #FFFFFF;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.inputField:focus {
+  border-color: #F4C550;
+}
+
+.errorText {
+  font-size: 12px;
+  color: #D93025;
+}
+
 .pillsRow {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 8px;
 }
 
 .pill {
-  padding: 9px 18px;
+  padding: 10px 18px;
   border-radius: 999px;
   border: 1px solid rgba(18, 20, 23, 0.15);
   background: #FFFFFF;
-  font-family: 'Roboto', sans-serif;
+  font-family: inherit;
   font-size: 14px;
   font-weight: 500;
   color: #121417;
@@ -31,4 +94,41 @@
 
 .hiddenRadio {
   display: none;
+}
+
+.saveButton {
+  align-self: flex-start;
+  padding: 16px 48px;
+  border: none;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  color: #121417;
+  cursor: pointer;
+  transition: background-color 0.2s, opacity 0.2s;
+}
+
+.saveButtonActive {
+  background-color: #F4C550;
+}
+
+.saveButtonActive:hover {
+  background-color: #FFDC86;
+}
+
+.saveButtonSaving {
+  background-color: #E5E7EB;
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+@media (max-width: 768px) {
+  .fieldsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .saveButton {
+    width: 100%;
+  }
 }

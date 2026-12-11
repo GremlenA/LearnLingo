@@ -51,7 +51,9 @@ export const SettingsTab = () => {
       specializationLevel: userData?.specializationLevel || "",
       currentLevel: userData?.currentLevel || "",
       mainGoal: userData?.mainGoal || "",
-      topicsOfInterest: userData?.topicsOfInterest || [],
+      topicsOfInterest: Array.isArray(userData?.topicsOfInterest)
+        ? userData.topicsOfInterest
+        : [],
       learningGoal: userData?.learningGoal || "",
       hourlyRate: userData?.hourlyRate || "",
       age: userData?.age ?? "",
@@ -77,6 +79,7 @@ export const SettingsTab = () => {
 
   const selectedGender = methods.watch("gender");
   const selectedContact = methods.watch("contactMethod");
+  const { errors } = methods.formState;
 
   const onSubmit = async (data: any) => {
     if (!user?.uid) return;
@@ -117,65 +120,97 @@ export const SettingsTab = () => {
         )}
 
         <div className={css.extraFieldsContainer}>
-          <label>Age</label>
-          <input
-            type="number"
-            className={css.inputField}
-            {...methods.register("age")}
-          />
+          <h2 className={css.sectionTitle}>Additional Information</h2>
 
-          <label>Country</label>
-          <input
-            type="text"
-            className={css.inputField}
-            {...methods.register("country")}
-          />
+          <div className={css.fieldsGrid}>
+            <div className={css.fieldGroup}>
+              <label className={css.fieldLabel}>Age</label>
+              <input
+                type="number"
+                placeholder="e.g. 25"
+                className={css.inputField}
+                {...methods.register("age")}
+              />
+              {errors.age && (
+                <span className={css.errorText}>
+                  {errors.age.message as string}
+                </span>
+              )}
+            </div>
 
-          <label>Native Language</label>
-          <input
-            type="text"
-            className={css.inputField}
-            {...methods.register("nativeLanguage")}
-          />
+            <div className={css.fieldGroup}>
+              <label className={css.fieldLabel}>Country</label>
+              <input
+                type="text"
+                placeholder="e.g. Ukraine"
+                className={css.inputField}
+                {...methods.register("country")}
+              />
+              {errors.country && (
+                <span className={css.errorText}>
+                  {errors.country.message as string}
+                </span>
+              )}
+            </div>
 
-          <label>Gender</label>
-          <div className={css.pillsRow}>
-            {["Male", "Female", "Other"].map((g) => (
-              <label
-                key={g}
-                className={`${css.pill} ${
-                  selectedGender === g ? css.pillActive : ""
-                }`}
-              >
-                <input
-                  type="radio"
-                  value={g}
-                  {...methods.register("gender")}
-                  className={css.hiddenRadio}
-                />
-                {g}
-              </label>
-            ))}
+            <div className={css.fieldGroup}>
+              <label className={css.fieldLabel}>Native Language</label>
+              <input
+                type="text"
+                placeholder="e.g. Ukrainian"
+                className={css.inputField}
+                {...methods.register("nativeLanguage")}
+              />
+              {errors.nativeLanguage && (
+                <span className={css.errorText}>
+                  {errors.nativeLanguage.message as string}
+                </span>
+              )}
+            </div>
+
+            <div className={css.fieldGroup}>
+              <label className={css.fieldLabel}>Gender</label>
+              <div className={css.pillsRow}>
+                {["Male", "Female", "Other"].map((g) => (
+                  <label
+                    key={g}
+                    className={`${css.pill} ${
+                      selectedGender === g ? css.pillActive : ""
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      value={g}
+                      {...methods.register("gender")}
+                      className={css.hiddenRadio}
+                    />
+                    {g}
+                  </label>
+                ))}
+              </div>
+            </div>
           </div>
 
-          <label>Preferred Contact Method</label>
-          <div className={css.pillsRow}>
-            {CONTACT_METHODS.map((method) => (
-              <label
-                key={method.value}
-                className={`${css.pill} ${
-                  selectedContact === method.value ? css.pillActive : ""
-                }`}
-              >
-                <input
-                  type="radio"
-                  value={method.value}
-                  {...methods.register("contactMethod")}
-                  className={css.hiddenRadio}
-                />
-                {method.label}
-              </label>
-            ))}
+          <div className={css.fieldGroup}>
+            <label className={css.fieldLabel}>Preferred Contact Method</label>
+            <div className={css.pillsRow}>
+              {CONTACT_METHODS.map((method) => (
+                <label
+                  key={method.value}
+                  className={`${css.pill} ${
+                    selectedContact === method.value ? css.pillActive : ""
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    value={method.value}
+                    {...methods.register("contactMethod")}
+                    className={css.hiddenRadio}
+                  />
+                  {method.label}
+                </label>
+              ))}
+            </div>
           </div>
         </div>
 
