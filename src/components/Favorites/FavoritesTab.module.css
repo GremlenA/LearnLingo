@@ -1,0 +1,83 @@
+.favoritesContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  font-family: 'Roboto', sans-serif;
+}
+
+.cardsList {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.loadMoreWrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.loadMoreBtn {
+  padding: 16px 48px;
+  border: none;
+  border-radius: 12px;
+  background-color: #F4C550;
+  color: #121417;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.55;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.loadMoreBtn:hover {
+  background-color: #FFDC86;
+}
+
+.stateBox {
+  background: #FFFFFF;
+  border-radius: 24px;
+  padding: 56px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  font-family: 'Roboto', sans-serif;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #121417;
+}
+
+.stateText {
+  margin: 0;
+  max-width: 420px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(18, 20, 23, 0.6);
+}
+
+.browseBtn {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 28px;
+  border-radius: 12px;
+  background-color: #F4C550;
+  color: #121417;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.browseBtn:hover {
+  background-color: #FFDC86;
+}

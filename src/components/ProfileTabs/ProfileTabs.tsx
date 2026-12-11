@@ -1,33 +1,34 @@
-import React from "react"; 
+import React from "react";
 import { useAuthStore } from "../../store/authStore";
 import { useTeacherStore } from "../../store/teacherStore";
-import { useTeacherStudents } from "../../hooks/useTeacherStudents"; 
+import { useTeacherStudents } from "../../hooks/useTeacherStudents";
 import css from "./ProfileTabs.module.css";
 import { ProgressTab } from "../ProgressTab/ProgressTab";
-import { ScheduleTab } from '../ScheduleTab/ScheduleTab';
+import { ScheduleTab } from "../ScheduleTab/ScheduleTab";
 import { SettingsTab } from "../Settings/SettingsTab";
-import { MyStudentsTab } from '../MyStudents/MyStudentsTab';
-
+import { MyStudentsTab } from "../MyStudents/MyStudentsTab";
 import { ReviewsTab } from "../Reviews/ReviewsTab";
+import { FavoritesTab } from "../Favorites/FavoritesTab";
 
 interface ProfileTabsProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
 }
 
-export const ProfileTabs: React.FC<ProfileTabsProps> = ({ activeTab, setActiveTab }) => {
+export const ProfileTabs: React.FC<ProfileTabsProps> = ({
+  activeTab,
+  setActiveTab,
+}) => {
   const { userData, userRole, user } = useAuthStore();
-  // Убираем reviews из teacherStore, так как их там нет
-  const { upcomingLessons } = useTeacherStore(); 
+  const { upcomingLessons } = useTeacherStore();
   const { students } = useTeacherStudents(user?.uid);
-  
-  // ДОСТАЕМ РЕАЛЬНЫЕ ОТЗЫВЫ ИЗ ПРОФИЛЯ (userData)
+
   const reviews = userData?.reviews || [];
-  
-  const studentsCount = students.length; 
+
+  const studentsCount = students.length;
   const favoritesCount = userData?.favorites?.length || 0;
   const scheduleCount = upcomingLessons?.length || 0;
-  const reviewsCount = reviews.length; // Теперь тут будет правильная цифра
+  const reviewsCount = reviews.length;
 
   const studentTabs = [
     { id: "progress", label: "📊 Learning Progress" },
@@ -38,31 +39,47 @@ export const ProfileTabs: React.FC<ProfileTabsProps> = ({ activeTab, setActiveTa
 
   const teacherTabs = [
     { id: "schedule", label: `📚 My Schedule (${scheduleCount})` },
-    { id: "students", label: `👥 My Students (${studentsCount})` }, 
+    { id: "students", label: `👥 My Students (${studentsCount})` },
     { id: "reviews", label: `⭐ Reviews (${reviewsCount})` },
     { id: "settings", label: "⚙️ Settings" },
   ];
 
-  const currentTabs = userRole === 'teacher' ? teacherTabs : studentTabs;
+  const currentTabs = userRole === "teacher" ? teacherTabs : studentTabs;
 
   const renderContent = () => {
-    if (userRole === 'teacher') {
+    if (userRole === "teacher") {
       switch (activeTab) {
-        case "schedule": return <ScheduleTab />; 
-        case "students": return <MyStudentsTab />;
-        // ПЕРЕДАЕМ НАШИ ОТЗЫВЫ В КОМПОНЕНТ
-        case "reviews": return <ReviewsTab reviews={reviews} />;
-        case "earnings": return <div className={css.tabPanel}>Здесь будет статистика доходов (Earnings)</div>;
-        case "settings": return <SettingsTab />; 
-        default: return <ScheduleTab />;
+        case "schedule":
+          return <ScheduleTab />;
+        case "students":
+          return <MyStudentsTab />;
+        case "reviews":
+          return <ReviewsTab reviews={reviews} />;
+        case "earnings":
+          return (
+            <div className={css.tabPanel}>
+              Здесь будет статистика доходов (Earnings)
+            </div>
+          );
+        case "settings":
+          return <SettingsTab />;
+        default:
+          return <ScheduleTab />;
       }
     } else {
       switch (activeTab) {
-        case "progress": return <ProgressTab />;
-        case "lessons": return <div className={css.tabPanel}>Здесь будут уроки студента</div>;
-        case "favorites": return <div className={css.tabPanel}>Здесь будут избранные репетиторы</div>;
-        case "settings": return <SettingsTab />;
-        default: return <ProgressTab />;
+        case "progress":
+          return <ProgressTab />;
+        case "lessons":
+          return (
+            <div className={css.tabPanel}>Здесь будут уроки студента</div>
+          );
+        case "favorites":
+          return <FavoritesTab />;
+        case "settings":
+          return <SettingsTab />;
+        default:
+          return <ProgressTab />;
       }
     }
   };
@@ -74,7 +91,9 @@ export const ProfileTabs: React.FC<ProfileTabsProps> = ({ activeTab, setActiveTa
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`${css.tabButton} ${activeTab === tab.id ? css.activeTab : ""}`}
+            className={`${css.tabButton} ${
+              activeTab === tab.id ? css.activeTab : ""
+            }`}
           >
             {tab.label}
           </button>

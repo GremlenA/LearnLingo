@@ -1,17 +1,31 @@
-import React from 'react';
 import { useFormContext } from "react-hook-form";
 import css from "./LearningPreferencesFields.module.css";
 
+const TOPICS_LIST = [
+  "Business English",
+  "Travel & Tourism",
+  "Conversation",
+  "Grammar",
+  "IELTS Preparation",
+  "Kids & Teens",
+  "Tech & IT",
+  "Culture",
+];
+
 export const LearningPreferencesFields = () => {
-  const { register, formState: { errors } } = useFormContext();
+  const {
+    register,
+    watch,
+    formState: { errors },
+  } = useFormContext();
+
+  const selectedTopics = (watch("topicsOfInterest") as string[]) || [];
 
   return (
     <div className={css.preferencesCard}>
       <h2 className={css.title}>Learning Preferences</h2>
-      
+
       <div className={css.fieldsGrid}>
-        
-        {/* Выпадающий список Language */}
         <div className={css.inputGroup}>
           <label>Language I want to learn</label>
           <select className={css.select} {...register("language")}>
@@ -21,10 +35,11 @@ export const LearningPreferencesFields = () => {
             <option value="French">French</option>
             <option value="German">German</option>
           </select>
-          {errors.language && <span className={css.error}>{errors.language.message as string}</span>}
+          {errors.language && (
+            <span className={css.error}>{errors.language.message as string}</span>
+          )}
         </div>
 
-        {/* Выпадающий список Current level */}
         <div className={css.inputGroup}>
           <label>Current level</label>
           <select className={css.select} {...register("currentLevel")}>
@@ -36,10 +51,13 @@ export const LearningPreferencesFields = () => {
             <option value="C1 Advanced">C1 Advanced</option>
             <option value="C2 Proficient">C2 Proficient</option>
           </select>
-          {errors.currentLevel && <span className={css.error}>{errors.currentLevel.message as string}</span>}
+          {errors.currentLevel && (
+            <span className={css.error}>
+              {errors.currentLevel.message as string}
+            </span>
+          )}
         </div>
 
-        {/* Выпадающий список Main goal */}
         <div className={css.inputGroup}>
           <label>Main goal</label>
           <select className={css.select} {...register("mainGoal")}>
@@ -48,11 +66,49 @@ export const LearningPreferencesFields = () => {
             <option value="Lesson for kids">Lesson for kids</option>
             <option value="Living abroad">Living abroad</option>
             <option value="Exams and coursework">Exams and coursework</option>
-            <option value="Culture, travel or hobby">Culture, travel or hobby</option>
+            <option value="Culture, travel or hobby">
+              Culture, travel or hobby
+            </option>
           </select>
-          {errors.mainGoal && <span className={css.error}>{errors.mainGoal.message as string}</span>}
+          {errors.mainGoal && (
+            <span className={css.error}>{errors.mainGoal.message as string}</span>
+          )}
         </div>
+      </div>
 
+      {/* Теги интересов из 2 шага онбординга */}
+      <div className={css.fullWidthBlock}>
+        <label className={css.blockLabel}>Topics of Interest</label>
+        <div className={css.pillsContainer}>
+          {TOPICS_LIST.map((topic) => {
+            const isActive = selectedTopics.includes(topic);
+            return (
+              <label
+                key={topic}
+                className={`${css.pill} ${isActive ? css.pillActive : ""}`}
+              >
+                <input
+                  type="checkbox"
+                  value={topic}
+                  {...register("topicsOfInterest")}
+                  className={css.hiddenInput}
+                />
+                {topic}
+              </label>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Описание цели из 2 шага онбординга */}
+      <div className={css.fullWidthBlock}>
+        <label className={css.blockLabel}>Learning Goal Details</label>
+        <textarea
+          className={css.textarea}
+          rows={3}
+          placeholder="I want to improve my conversational skills..."
+          {...register("learningGoal")}
+        />
       </div>
     </div>
   );

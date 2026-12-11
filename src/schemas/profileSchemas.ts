@@ -1,6 +1,9 @@
 import * as yup from "yup";
 
-// 1. Базовая схема (Имя, Фамилия и Email обязательны, телефон - нет)
+const emptyStringToUndefined = (value: unknown) =>
+  typeof value === "string" && value.trim() === "" ? undefined : value;
+
+// 1. Базовая схема
 export const baseProfileSchema = yup.object({
   firstName: yup
     .string()
@@ -19,34 +22,42 @@ export const baseProfileSchema = yup.object({
     ),
   phone: yup
     .string()
-    .notRequired() 
-    .matches(
-      /^\+?[0-9\s]{10,20}$/,
-      { 
-        message: "Invalid phone format. Only digits, spaces, and a leading '+' are allowed.", 
-        excludeEmptyString: true 
-      }
-    ),
-    age: yup
+    .notRequired()
+    .matches(/^\+?[0-9\s]{10,20}$/, {
+      message:
+        "Invalid phone format. Only digits, spaces, and a leading '+' are allowed.",
+      excludeEmptyString: true,
+    }),
+  age: yup
     .number()
+    .transform((value, originalValue) =>
+      String(originalValue ?? "").trim() === "" ? null : value
+    )
+    .nullable()
     .notRequired()
     .integer("Please enter the total number of years")
     .positive("Age must be greater than zero"),
-    country : yup
+  country: yup
     .string()
-    .notRequired().
-    min(2, "Country must be at least 2 characters"),
-    nativeLanguage: yup
+    .transform(emptyStringToUndefined)
+    .notRequired()
+    .min(2, "Country must be at least 2 characters"),
+  nativeLanguage: yup
     .string()
-    .notRequired().
-    min(2, "Native language must be at least 2 characters")
+    .transform(emptyStringToUndefined)
+    .notRequired()
+    .min(2, "Native language must be at least 2 characters"),
+  gender: yup.string().notRequired(),
+  contactMethod: yup.string().notRequired(),
 });
 
-// 2. Схема для ученика (все настройки обучения опциональны)
+// 2. Схема для ученика
 export const studentProfileSchema = baseProfileSchema.shape({
   language: yup.string().notRequired(),
   currentLevel: yup.string().notRequired(),
   mainGoal: yup.string().notRequired(),
+  topicsOfInterest: yup.array().of(yup.string()).default([]),
+  learningGoal: yup.string().notRequired(),
 });
 
 // 3. Схема для преподавателя
@@ -57,19 +68,17 @@ export const teacherProfileSchema = baseProfileSchema.shape({
   hourlyRate: yup
     .number()
     .transform((value, originalValue) =>
-      String(originalValue).trim() === "" ? null : value
+      String(originalValue ?? "").trim() === "" ? null : value
     )
     .nullable()
     .notRequired()
     .positive("Rate must be positive")
     .integer("Rate must be an integer"),
-    shortBio: yup
+  shortBio: yup
     .string()
-    .required("Short bio is required").min(100, "Short bio must be at least 100 characters")
+    .required("Short bio is required")
     .min(100, "Short bio must be at least 100 characters"),
   spokenLanguages: yup.array().of(yup.string()).default([]),
-
-  // Расписание 
   availability: yup
     .object()
     .shape({
