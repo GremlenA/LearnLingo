@@ -1,6 +1,7 @@
 import React from 'react';
 import { RatingStats } from './RatingStats';
 import { ReviewCard, type ReviewProps } from './ReviewCard';
+import css from './ReviewsTab.module.css';
 
 interface ReviewsTabProps {
   reviews: (ReviewProps & { id: string })[];
@@ -22,7 +23,7 @@ export const ReviewsTab: React.FC<ReviewsTabProps> = ({ reviews }) => {
   const averageRating = totalReviews > 0 ? sumRatings / totalReviews : 0;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div className={css.tabContainer}>
       <RatingStats
         totalReviews={totalReviews}
         averageRating={averageRating}
@@ -30,7 +31,7 @@ export const ReviewsTab: React.FC<ReviewsTabProps> = ({ reviews }) => {
       />
 
       {reviews.length > 0 ? (
-        <div>
+        <div className={css.reviewsList}>
           {reviews.map((review) => (
             <ReviewCard
               key={review.id}
@@ -42,16 +43,7 @@ export const ReviewsTab: React.FC<ReviewsTabProps> = ({ reviews }) => {
           ))}
         </div>
       ) : (
-        <div
-          style={{
-            textAlign: 'center',
-            padding: '48px',
-            color: 'rgba(18, 20, 23, 0.5)',
-            background: '#FFFFFF',
-            borderRadius: '16px',
-            border: '1px solid rgba(18, 20, 23, 0.1)',
-          }}
-        >
+        <div className={css.emptyState}>
           No reviews yet.
         </div>
       )}

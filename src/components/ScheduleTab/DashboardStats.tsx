@@ -1,6 +1,6 @@
 import React from "react";
 import { FaStar } from "react-icons/fa";
-import css from "../ScheduleTab/ScheduleTab.module.css";
+import css from "./ScheduleTab.module.css";
 
 interface DashboardStatsProps {
   lessonsThisMonth: number;

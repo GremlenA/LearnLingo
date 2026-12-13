@@ -1,233 +1,227 @@
-/* --- ГЛАВНЫЙ КОНТЕЙНЕР --- */
-.tabContainer {
-  margin-top: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 32px; /* Расстояние между статистикой, фильтрами и списком */
+/* Design Tokens from Figma */
+:root {
+  --color-primary: #f4c550;
+  --color-surface: #ffffff;
+  --color-on-surface: #121417;
+  --color-neutral-1: #8a8a89;
+  --color-accent: #fbe9ba;
+  --color-neutral-2: #f8f8f8;
+  --color-neutral-3: #e5e5e5;
+  --color-accent-3: #38cd3e;
+  --color-accent-4: #5b8def;
+  --color-error: #d93025;
+  --color-error-bg: #fce8e6;
+
+  --font-family: 'Roboto', sans-serif;
+  --font-display: 32px;
+  --font-headline: 27px;
+  --font-headline-2: 24px;
+  --font-title: 22px;
+  --font-title-2: 20px;
+  --font-title-3: 20px;
+  --font-body-lg: 18px;
+  --font-body-lg-2: 16px;
+
+  --spacing-xs: 6px;
+  --spacing-sm: 7px;
+  --spacing-md: 8px;
+  --spacing-lg: 10px;
+  --spacing-xl: 11px;
+  --spacing-xxl: 12px;
+  --spacing-xxxl: 14px;
+
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-xxl: 24px;
 }
 
-/* --- GRID ДЛЯ СТАТИСТИКИ --- */
+.tabContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxxl);
+  width: 100%;
+  font-family: var(--font-family);
+}
+
+/* Dashboard Stats Grid */
 .statsGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr); /* 3 колонки для 3 карточек */
-  gap: 24px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-xl);
+  width: 100%;
 }
 
 .statCard {
-  background: #FFFFFF;
-  border: 1px solid rgba(18, 20, 23, 0.1);
-  border-radius: 16px;
-  padding: 24px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-neutral-3);
+  border-radius: var(--radius-xxl);
+  padding: var(--spacing-xxxl) var(--spacing-xxl);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  /* Принудительно задаем современный шрифт без засечек */
-  font-family: 'Helvetica Neue', 'Roboto', sans-serif; 
+  gap: var(--spacing-md);
+  min-height: 140px;
 }
 
 .statTitle {
-  color: rgba(18, 20, 23, 0.5);
-  font-size: 14px;
+  font-size: var(--font-body-lg-2);
+  color: var(--color-neutral-1);
   font-weight: 500;
+  font-family: var(--font-family);
+  line-height: 22px;
 }
 
-.statValue, .statValueWithIcon {
-  color: #121417;
-  font-size: 40px; /* Крупный размер для цифр */
-  font-weight: 700; /* Жирное начертание */
-  line-height: 1.1;
-  letter-spacing: -1px;
+.statValue {
+  font-size: var(--font-display);
+  font-weight: 700;
+  color: var(--color-on-surface);
+  font-family: var(--font-family);
+  line-height: 36px;
 }
 
 .statValueWithIcon {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: baseline;
+  gap: var(--spacing-md);
 }
 
 .statSubtitle {
-  color: rgba(18, 20, 23, 0.5);
   font-size: 14px;
+  color: var(--color-neutral-1);
+  margin-top: auto;
+  font-family: var(--font-family);
+  line-height: 20px;
+}
+
+.growthPositive {
+  color: var(--color-accent-3);
   font-weight: 500;
 }
 
-.statSubtitleGreen {
-  color: #1E8E3E;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-/* --- УПРАВЛЕНИЕ И ФИЛЬТРЫ --- */
+/* Controls Row with Filter Pills + Create Button */
 .controlsRow {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 24px;
-  flex-wrap: wrap; /* Позволяет блокам переноситься на узких экранах */
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: var(--spacing-xl);
 }
 
-.filters {
+.filterPills {
   display: flex;
-  gap: 12px;
+  gap: var(--spacing-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-neutral-3);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-sm);
 }
 
-.filterBtn {
-  padding: 8px 16px;
-  border-radius: 20px;
-  border: 1px solid #E5E7EB;
-  background-color: #FFFFFF;
-  color: #121417;
-  font-weight: 600;
-  font-size: 14px;
+.filterPill {
+  padding: var(--spacing-sm) var(--spacing-xl);
+  border-radius: var(--radius-lg);
+  border: none;
+  background: transparent;
+  color: var(--color-neutral-1);
+  font-family: var(--font-family);
+  font-weight: 500;
+  font-size: var(--font-body-lg-2);
   cursor: pointer;
-  transition: 0.2s;
+  transition: all 0.2s;
+  white-space: nowrap;
 }
 
-.filterBtn:hover {
-  background: rgba(18, 20, 23, 0.05);
+.filterPill:hover {
+  color: var(--color-on-surface);
+  background: var(--color-neutral-2);
 }
 
-.filterBtn.active {
-  background-color: #F4C550;
-  border-color: #F4C550;
+.filterPill.active {
+  background: var(--color-primary);
+  color: var(--color-on-surface);
+  font-weight: 600;
 }
 
 .createBtn {
-  background-color: #F4C550;
-  border: none;
-  border-radius: 12px;
-  padding: 10px 20px;
+  background-color: var(--color-primary);
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-md) var(--spacing-xxxl);
   font-weight: 700;
-  font-size: 14px;
-  color: #121417;
+  font-size: var(--font-body-lg);
+  color: var(--color-on-surface);
+  border: none;
+  font-family: var(--font-family);
   cursor: pointer;
-  transition: 0.2s;
+  transition: background-color 0.2s;
 }
 
 .createBtn:hover {
-  background-color: #E2B33E;
+  background-color: #e8b848;
 }
 
-/* --- СПИСОК УРОКОВ --- */
+/* Lessons List */
 .lessonsList {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--spacing-lg);
 }
 
-/* --- АДАПТИВНОСТЬ --- */
+.emptyState {
+  background: var(--color-surface);
+  border: 1px solid var(--color-neutral-3);
+  border-radius: var(--radius-xxl);
+  padding: var(--spacing-xxxl) var(--spacing-xl);
+  text-align: center;
+  color: var(--color-neutral-1);
+  font-family: var(--font-family);
+  font-size: var(--font-body-lg-2);
+  line-height: 22px;
+}
+
+/* Skeleton loading state */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-neutral-2) 25%,
+    var(--color-neutral-3) 50%,
+    var(--color-neutral-2) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Responsive */
 @media (max-width: 1024px) {
   .statsGrid {
-    /* На планшетах можно оставить 3, или сделать 1, если не влезает */
-    grid-template-columns: repeat(3, 1fr); 
+    grid-template-columns: repeat(2, 1fr);
   }
-}
 
-@media (max-width: 768px) {
-  .statsGrid {
-    grid-template-columns: 1fr; /* На мобильных выстраиваем карточки друг под другом */
+  .controlsRow {
+    flex-direction: column;
+    align-items: stretch;
   }
-  .filters {
-    overflow-x: auto;
+
+  .filterPills {
     width: 100%;
-    padding-bottom: 4px;
+    justify-content: center;
   }
+
   .createBtn {
     width: 100%;
   }
 }
-/* --- ОВЕРЛЕЙ (Фон) --- */
-.overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0, 0, 0, 0.5); /* Полупрозрачный черный */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000; /* Поверх всего */
-}
 
-/* --- САМО ОКНО --- */
-.modalContainer {
-  background: #FFFFFF;
-  border-radius: 20px; /* Как на макете */
-  padding: 32px;
-  width: 100%;
-  max-width: 480px; /* Ширина модалки */
-  box-shadow: 0px 8px 30px rgba(0, 0, 0, 0.12);
-  position: relative;
-  /* Анимация появления */
-  animation: slideUp 0.3s ease-out;
-}
+@media (max-width: 640px) {
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
 
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* --- ШАПКА --- */
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-}
-
-.header h2 {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 700;
-  color: #121417;
-  font-family: 'Helvetica Neue', 'Roboto', sans-serif;
-}
-
-.closeButton {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: #121417;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px;
-  border-radius: 50%;
-  transition: background-color 0.2s;
-}
-
-.closeButton:hover {
-  background-color: rgba(18, 20, 23, 0.05);
-}
-
-/* --- ИНПУТЫ И СЕЛЕКТЫ --- */
-.selectStudent, .linkInput {
-  width: 100%;
-  padding: 14px 16px;
-  border: 1px solid rgba(18, 20, 23, 0.2);
-  border-radius: 12px;
-  font-size: 16px;
-  color: #121417;
-  margin-bottom: 12px;
-  outline: none;
-  transition: border-color 0.2s;
-  background-color: #FFFFFF;
-}
-
-.selectStudent:focus, .linkInput:focus {
-  border-color: #F4C550;
-}
-
-.helperText {
-  font-size: 12px;
-  color: rgba(18, 20, 23, 0.5);
-  margin-top: -4px;
-  margin-bottom: 24px;
-}
-
-.growthPositive {
-  color: #1E8E3E;
-  font-weight: 600;
+  .filterPills {
+    flex-wrap: wrap;
+  }
 }

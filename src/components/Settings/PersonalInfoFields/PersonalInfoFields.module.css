@@ -1,12 +1,43 @@
+/* Design Tokens from Figma */
+:root {
+  --color-primary: #f4c550;
+  --color-surface: #ffffff;
+  --color-on-surface: #121417;
+  --color-neutral-1: #8a8a89;
+  --color-accent: #fbe9ba;
+  --color-neutral-2: #f8f8f8;
+  --color-neutral-3: #e5e5e5;
+  --color-accent-3: #38cd3e;
+  --color-error: #d93025;
+
+  --font-family: 'Roboto', sans-serif;
+  --font-title-2: 20px;
+  --font-body-lg-2: 16px;
+
+  --spacing-xs: 6px;
+  --spacing-sm: 7px;
+  --spacing-md: 8px;
+  --spacing-lg: 10px;
+  --spacing-xl: 11px;
+  --spacing-xxl: 12px;
+  --spacing-xxxl: 14px;
+
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-xxl: 24px;
+}
+
 /* 1. Главная карточка (обертка для всего блока) */
 .personalInfoCard {
-  background-color: #ffffff;
-  border-radius: 24px;
-  padding: 24px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-neutral-3);
+  border-radius: var(--radius-xxl);
+  padding: var(--spacing-xxxl) var(--spacing-xxl);
   display: flex;
   flex-direction: column;
-  gap: 32px; /* Расстояние между секцией аватара и инпутами */
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  gap: var(--spacing-xxxl);
 }
 
 /* --- СЕКЦИЯ АВАТАРА --- */
@@ -15,7 +46,7 @@
 .avatarSection {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: var(--spacing-xxxl);
 }
 
 /* 3. Обертка для кружка аватара */
@@ -32,7 +63,7 @@
   height: 100%;
   display: block;
   border-radius: 50%;
-  border: 3px solid #F4C550;
+  border: 3px solid var(--color-primary);
   object-fit: cover;
 }
 
@@ -44,8 +75,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background-color: #ffffff;
-  border: 1px solid #e0e0e0;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-neutral-3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -56,7 +87,7 @@
 }
 
 .cameraBtn:hover {
-  background-color: #f8f8f8;
+  background-color: var(--color-neutral-2);
   transform: scale(1.05);
 }
 
@@ -64,28 +95,29 @@
 .avatarActions {
   display: flex;
   align-items: center;
-  gap: 12px; /* Расстояние между Upload и Remove */
+  gap: var(--spacing-lg);
 }
 
 /* 7. Кнопки Upload и Remove (единый стиль) */
 .uploadBtn, .removeBtn {
-  font-family: 'Roboto', sans-serif;
-  font-size: 14px;
-  font-weight: 600; /* SemiBold */
-  color: #121417;
-  background-color: #ffffff;
-  border: 1px solid #E8E8E9;
-  border-radius: 8px;
-  padding: 8px 16px;
+  font-family: var(--font-family);
+  font-size: var(--font-body-lg-2);
+  font-weight: 600;
+  color: var(--color-on-surface);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-neutral-3);
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-sm) var(--spacing-lg);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .uploadBtn:hover, .removeBtn:hover {
-  background-color: #f5f5f5;
+  background-color: var(--color-neutral-2);
+  border-color: var(--color-neutral-3);
 }
 
 /* --- СЕКЦИЯ ИНПУТОВ (СЕТКА) --- */
@@ -94,45 +126,67 @@
 .fieldsGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 24px 20px; /* 24px между рядами по вертикали, 20px между колонками по горизонтали */
+  gap: var(--spacing-xxxl) var(--spacing-xl);
 }
 
 /* 9. Отдельная группа (Лейбл + Инпут) */
 .inputGroup {
   display: flex;
   flex-direction: column;
-  gap: 8px; /* Расстояние от текста до поля ввода */
+  gap: var(--spacing-sm);
   align-items: flex-start;
+  width: 100%;
 }
 
 /* 10. Лейблы (First name, Email и т.д.) */
 .inputGroup label {
-  font-family: 'Roboto', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
-  color: #8A8A89;
+  font-weight: 500;
+  color: var(--color-neutral-1);
+  line-height: 20px;
 }
 
 /* 11. Сами поля ввода */
 .inputGroup input {
   width: 100%;
-  padding: 16px;
-  border: 1px solid #E8E8E9;
-  border-radius: 12px;
-  font-size: 16px;
-  color: #121417;
-  box-sizing: border-box; /* Чтобы padding не ломал сетку */
+  padding: var(--spacing-md) var(--spacing-lg);
+  border: 1px solid var(--color-neutral-3);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-family);
+  font-size: var(--font-body-lg-2);
+  color: var(--color-on-surface);
+  box-sizing: border-box;
   outline: none;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .inputGroup input:focus {
-  border-color: #F4C550;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-accent);
 }
 
 /* 12. Сообщения об ошибках (от Yup) */
 .error {
-  color: #D32F2F; /* Красный цвет для ошибок валидации */
-  font-size: 12px;
-  font-family: 'Roboto', sans-serif;
-  margin-top: 4px;
+  color: var(--color-error);
+  font-size: 13px;
+  font-family: var(--font-family);
+  line-height: 18px;
+  margin-top: var(--spacing-xs);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .fieldsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .avatarSection {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .avatarActions {
+    justify-content: center;
+  }
 }

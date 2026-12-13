@@ -1,27 +1,59 @@
+/* Design Tokens from Figma */
+:root {
+  --color-primary: #f4c550;
+  --color-surface: #ffffff;
+  --color-on-surface: #121417;
+  --color-neutral-1: #8a8a89;
+  --color-accent: #fbe9ba;
+  --color-neutral-3: #e5e5e5;
+  --color-accent-3: #38cd3e;
+  --color-accent-4: #5b8def;
+
+  --font-family: 'Roboto', sans-serif;
+  --font-title-2: 20px;
+  --font-title-3: 20px;
+  --font-body-lg: 18px;
+  --font-body-lg-2: 16px;
+
+  --spacing-xs: 6px;
+  --spacing-sm: 7px;
+  --spacing-md: 8px;
+  --spacing-lg: 10px;
+  --spacing-xl: 11px;
+  --spacing-xxl: 12px;
+  --spacing-xxxl: 14px;
+
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-xxl: 24px;
+  --radius-sm: 12px;
+}
+
 /* Главный контейнер карточки */
 .card {
   display: flex;
-  gap: 48px; /* Расстояние между аватаркой и текстом */
-  padding: 24px;
-  background-color: #ffffff;
-  border-radius: 24px;
+  gap: var(--spacing-xxxl);
+  padding: var(--spacing-xxl);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-xxl);
+  border: 1px solid var(--color-neutral-3);
   width: 100%;
-  max-width: 1184px; /* Ограничиваем максимальную ширину как на макете */
+  max-width: 1184px;
   box-sizing: border-box;
-  
 }
 
-/* ЛЕВАЯ КОЛОНКА */
+/* ЛЕВАЯ КОЛОНКА - Аватар */
 .avatarWrapper {
-  position: relative; /* Для позиционирования зеленой точки */
-  flex-shrink: 0; /* Чтобы аватарка не сжималась */
+  position: relative;
+  flex-shrink: 0;
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  border: 3px solid #FBE9BA; /* Желтая рамка вокруг фото */
+  border: 3px solid var(--color-accent);
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
 .avatar {
@@ -34,36 +66,36 @@
 /* ПРАВАЯ КОЛОНКА */
 .contentWrapper {
   display: flex;
-  flex-direction: column; /* Текст идет сверху вниз */
-  flex-grow: 1; /* Занимает все оставшееся пространство справа */
+  flex-direction: column;
+  flex-grow: 1;
 }
 
 .name {
-  font-family: 'Roboto', 'Verdana', sans-serif;
-  font-size: 24px;
+  font-family: var(--font-family);
+  font-size: var(--font-title-2);
   font-weight: 500;
-  color: #121417;
-  margin: 0 0 32px 0; /* Отступ вниз до блока "Speaks..." */
+  color: var(--color-on-surface);
+  margin: 0;
 }
 
-/* Стили для блока деталей (уже обсуждали) */
+/* Стили для блока деталей */
 .detailsWrapper {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--spacing-sm);
 }
 
 .detailsText {
   margin: 0;
-  font-family: 'Roboto', 'Verdana', sans-serif;
-  font-size: 16px;
+  font-family: var(--font-family);
+  font-size: var(--font-body-lg-2);
   font-weight: 500;
   line-height: 1.5;
-  color: #121417;
+  color: var(--color-on-surface);
 }
 
 .label {
-  color: #8A8A89;
+  color: var(--color-neutral-1);
 }
 
 .highlightedText {
@@ -75,76 +107,85 @@
   background: transparent;
   border: none;
   padding: 0;
-  margin-top: 16px;
-  font-family: 'Roboto', 'Verdana', sans-serif;
-  font-size: 16px;
+  margin-top: var(--spacing-lg);
+  font-family: var(--font-family);
+  font-size: var(--font-body-lg-2);
   font-weight: 500;
-  color: #121417;
+  color: var(--color-on-surface);
   text-decoration: underline;
   cursor: pointer;
-  align-self: flex-start; /* Прижимает кнопку к левому краю */
+  align-self: flex-start;
 }
 
 .readMoreBtn:hover {
-  color: #F4C550;
+  color: var(--color-primary);
 }
 
 /* Скрытый контент */
 .expandedContent {
-  margin-top: 16px;
+  margin-top: var(--spacing-lg);
 }
 
 .experienceText {
   margin: 0;
-  font-family: 'Roboto', 'Verdana', sans-serif;
-  font-size: 16px;
+  font-family: var(--font-family);
+  font-size: var(--font-body-lg-2);
   line-height: 1.5;
-  color: #121417;
+  color: var(--color-on-surface);
   font-weight: 400;
 }
 
-/* Стили для тегов уровней (пока базовые, чтобы они стали в ряд) */
-.levelsWrapper {
+/* Контейнер для тегов уровней */
+.levelsList {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
+  gap: var(--spacing-md);
+  list-style: none;
+  padding: 0;
+  margin-top: var(--spacing-xl);
 }
 
+/* Базовый стиль одного тега */
 .levelTag {
-  padding: 8px 12px;
+  padding: var(--spacing-xs) var(--spacing-lg);
   border-radius: 35px;
-  border: 1px solid rgba(18, 20, 23, 0.2);
+  border: 1px solid var(--color-neutral-3);
   font-size: 14px;
   font-weight: 500;
-  color: #121417;
-  transition: background-color 0.3s ease, border-color 0.3s ease;
+  color: var(--color-on-surface);
+  transition: background-color 0.2s, border-color 0.2s;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Roboto', 'Verdana', sans-serif;
+  font-family: var(--font-family);
+}
+
+.levelTag.activeLevel {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
 }
 
 /* Общий контейнер шапки */
 .header {
   display: flex;
   flex-direction: column;
-  gap: 8px; /* Расстояние между верхней строкой и именем */
-  margin-bottom: 32px; /* Расстояние от имени до блока Speaks... */
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-xxxl);
 }
 
 /* Строка с "Languages" и статистикой */
 .topRow {
   display: flex;
-  justify-content: space-between; /* Раздвигает Languages влево, а сердечко вправо */
+  justify-content: space-between;
   align-items: center;
+  width: 100%;
 }
 
 .languagesLabel {
-  font-family: 'Roboto', 'Verdana', sans-serif;
-  font-size: 16px;
+  font-family: var(--font-family);
+  font-size: var(--font-body-lg-2);
   font-weight: 500;
-  color: #8A8A89; /* Серый цвет */
+  color: var(--color-neutral-1);
 }
 
 /* Контейнер для статистики */
@@ -154,36 +195,36 @@
   list-style: none;
   padding: 0;
   margin: 0;
-  margin-right: 32px; /* Отодвигаем статистику от сердечка */
+  margin-right: var(--spacing-xxxl);
 }
 
 /* Каждый отдельный элемент (Lessons online, Rating и тд) */
 .statItem {
   display: flex;
   align-items: center;
-  font-family: 'Roboto', 'Verdana', sans-serif;
-  font-size: 16px;
+  font-family: var(--font-family);
+  font-size: var(--font-body-lg-2);
   font-weight: 500;
-  color: #121417;
+  color: var(--color-on-surface);
 }
 
-/* МАГИЯ ЛИНИЙ: Добавляем черточку ко всем li, КРОМЕ первого */
+/* Разделители между statItem */
 .statItem:not(:first-child)::before {
   content: '';
   display: block;
   width: 1px;
   height: 16px;
-  background-color: rgba(18, 20, 23, 0.2); /* Полупрозрачная серая линия */
-  margin: 0 16px; /* Отступы слева и справа от линии */
+  background-color: var(--color-neutral-3);
+  margin: 0 var(--spacing-xl);
 }
 
 .icon {
-  margin-right: 8px; /* Отступ между иконкой и текстом */
+  margin-right: var(--spacing-md);
 }
 
-/* Зеленый цвет для цены */
+/* Цвет для цены */
 .priceValue {
-  color: #38CD3E; 
+  color: var(--color-accent-3);
 }
 
 /* Стили кнопки-сердечка */
@@ -199,60 +240,31 @@
 }
 
 .favoriteBtn:hover {
-  transform: scale(1.1); /* Легкое увеличение сердечка при наведении */
+  transform: scale(1.1);
 }
 
-/* Обновленный класс имени (если он у тебя уже есть - просто замени его) */
-.name {
-  font-family: 'Roboto', 'Verdana', sans-serif;
-  font-size: 24px;
-  font-weight: 500;
-  color: #121417;
-  margin: 0; /* Отступы теперь контролируются через gap в .header */
+.favoriteBtn svg {
+  width: 26px;
+  height: 26px;
 }
 
-/* Контейнер для тегов */
-.levelsList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px; /* Расстояние между тегами */
-  list-style: none;
-  padding: 0;
-  margin-top: 16px;
-}
-
-/* Базовый стиль одного тега */
-.levelItem {
-  padding: 8px 12px;
-  border-radius: 35px; /* Сильное закругление */
-  border: 1px solid rgba(18, 20, 23, 0.2); /* Светло-серая рамка */
-  font-size: 14px;
-  font-weight: 500;
-  color: #121417;
-  transition: background-color 0.3s ease, border-color 0.3s ease;
-}
-
-.levelTag.activeLevel {
-  background-color: #F4C550; /* Желтый цвет */
-  border-color: #F4C550; /* Убираем рамку */
-}
-
+/* Кнопка Book trial lesson */
 .bookLessonBtn {
-    font-family: 'Roboto', sans-serif;
-    padding: 14px 48px;
-    background-color: #F4C550;
-    border-radius: 12px;
-    border: none;
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1.56;
-    color: #121417;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-    align-self: flex-start;
-    margin-top: 32px;
-  }
+  font-family: var(--font-family);
+  padding: var(--spacing-md) var(--spacing-xxxl);
+  background-color: var(--color-primary);
+  border-radius: var(--radius-sm);
+  border: none;
+  font-size: var(--font-body-lg);
+  font-weight: 700;
+  line-height: 1.56;
+  color: var(--color-on-surface);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  align-self: flex-start;
+  margin-top: var(--spacing-xxxl);
+}
 
-  .bookLessonBtn:hover {
-    background-color: #FFDC86;
-  }
+.bookLessonBtn:hover {
+  background-color: #e8b848;
+}

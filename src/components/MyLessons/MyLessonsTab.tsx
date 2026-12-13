@@ -151,19 +151,61 @@ export const MyLessonsTab = () => {
 
   if (isLoading) {
     return (
-      <div className={css.emptyState}>Loading your lessons...</div>
+      <div className={css.tabContainer}>
+        <div className={css.topSummary}>
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className={`${css.summaryCard} ${css.skeleton}`} />
+          ))}
+        </div>
+        <div className={css.controlsRow}>
+          <div className={css.filterPills}>
+            <button type="button" className={`${css.filterPill} ${css.active}`} disabled>
+              Upcoming (–)
+            </button>
+            <button type="button" className={css.filterPill} disabled>
+              Completed (–)
+            </button>
+            <button type="button" className={css.filterPill} disabled>
+              Canceled (–)
+            </button>
+          </div>
+        </div>
+      </div>
     );
   }
 
   return (
     <div className={css.tabContainer}>
+      {/* Top Summary - 4 метрики */}
+      <div className={css.topSummary}>
+        <div className={css.summaryCard}>
+          <p className={css.summaryTitle}>Upcoming</p>
+          <h3 className={css.summaryValue}>{upcomingCount}</h3>
+          <p className={css.summarySubtext}>Scheduled lessons</p>
+        </div>
+        <div className={css.summaryCard}>
+          <p className={css.summaryTitle}>Completed</p>
+          <h3 className={css.summaryValue}>{completedCount}</h3>
+          <p className={css.summarySubtext}>All time</p>
+        </div>
+        <div className={css.summaryCard}>
+          <p className={css.summaryTitle}>Canceled</p>
+          <h3 className={css.summaryValue}>{canceledCount}</h3>
+          <p className={css.summarySubtext}>All time</p>
+        </div>
+        <div className={css.summaryCard}>
+          <p className={css.summaryTitle}>Total Booked</p>
+          <h3 className={css.summaryValue}>{enrichedLessons.length}</h3>
+          <p className={css.summarySubtext}>All time</p>
+        </div>
+      </div>
+
+      {/* Filter Pills + Book Button */}
       <div className={css.controlsRow}>
-        <div className={css.filters}>
+        <div className={css.filterPills}>
           <button
             type="button"
-            className={`${css.filterBtn} ${
-              activeFilter === "upcoming" ? css.active : ""
-            }`}
+            className={`${css.filterPill} ${activeFilter === "upcoming" ? css.active : ""}`}
             onClick={() => setActiveFilter("upcoming")}
           >
             Upcoming ({upcomingCount})
@@ -171,9 +213,7 @@ export const MyLessonsTab = () => {
 
           <button
             type="button"
-            className={`${css.filterBtn} ${
-              activeFilter === "completed" ? css.active : ""
-            }`}
+            className={`${css.filterPill} ${activeFilter === "completed" ? css.active : ""}`}
             onClick={() => setActiveFilter("completed")}
           >
             Completed ({completedCount})
@@ -181,9 +221,7 @@ export const MyLessonsTab = () => {
 
           <button
             type="button"
-            className={`${css.filterBtn} ${
-              activeFilter === "canceled" ? css.active : ""
-            }`}
+            className={`${css.filterPill} ${activeFilter === "canceled" ? css.active : ""}`}
             onClick={() => setActiveFilter("canceled")}
           >
             Canceled ({canceledCount})
@@ -195,6 +233,7 @@ export const MyLessonsTab = () => {
         </Link>
       </div>
 
+      {/* Lessons List */}
       <div className={css.lessonsList}>
         {displayedLessons.length > 0 ? (
           displayedLessons.map((lesson) => (

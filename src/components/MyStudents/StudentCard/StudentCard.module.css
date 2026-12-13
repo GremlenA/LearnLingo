@@ -1,17 +1,48 @@
+/* Design Tokens from Figma */
+:root {
+  --color-primary: #f4c550;
+  --color-surface: #ffffff;
+  --color-on-surface: #121417;
+  --color-neutral-1: #8a8a89;
+  --color-accent: #fbe9ba;
+  --color-neutral-2: #f8f8f8;
+  --color-neutral-3: #e5e5e5;
+  --color-accent-3: #38cd3e;
+
+  --font-family: 'Roboto', sans-serif;
+  --font-title-3: 20px;
+  --font-body-lg: 18px;
+  --font-body-lg-2: 16px;
+
+  --spacing-xs: 6px;
+  --spacing-sm: 7px;
+  --spacing-md: 8px;
+  --spacing-lg: 10px;
+  --spacing-xl: 11px;
+  --spacing-xxl: 12px;
+
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-xxl: 24px;
+}
+
 .card {
-  background: #ffffff;
-  border-radius: 24px;
-  padding: 24px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  background: var(--color-surface);
+  border: 1px solid var(--color-neutral-3);
+  border-radius: var(--radius-xxl);
+  padding: var(--spacing-xxl);
+  box-shadow: none;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--spacing-xl);
 }
 
 .header {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--spacing-xl);
 }
 
 .avatarWrapper {
@@ -29,14 +60,14 @@
 }
 
 .avatarFallback {
-  background-color: #A9D5D6; /* Дефолтный цвет как у первого ученика на макете */
+  background-color: var(--color-accent);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Roboto', sans-serif;
+  font-family: var(--font-family);
   font-size: 20px;
   font-weight: 600;
-  color: #121417;
+  color: var(--color-on-surface);
 }
 
 .onlineDot {
@@ -45,79 +76,96 @@
   right: 2px;
   width: 12px;
   height: 12px;
-  background-color: #38CB89;
-  border: 2px solid #ffffff;
+  background-color: var(--color-accent-3);
+  border: 2px solid var(--color-surface);
   border-radius: 50%;
 }
 
 .info {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--spacing-xs);
+  flex: 1;
 }
 
 .name {
   margin: 0;
-  font-family: 'Roboto', sans-serif;
-  font-size: 18px;
-  font-weight: 600;
-  color: #121417;
+  font-family: var(--font-family);
+  font-size: var(--font-title-3);
+  font-weight: 500;
+  color: var(--color-on-surface);
+  line-height: 24px;
 }
 
 .level {
   margin: 0;
-  font-family: 'Roboto', sans-serif;
-  font-size: 14px;
-  color: #8A8A89;
+  font-family: var(--font-family);
+  font-size: var(--font-body-lg-2);
+  color: var(--color-neutral-1);
+  line-height: 22px;
 }
 
 .badgesRow {
   display: flex;
-  gap: 12px;
+  gap: var(--spacing-md);
 }
 
 .badgeGray {
-  background-color: #F8F8F8;
-  padding: 8px 16px;
-  border-radius: 24px;
-  font-family: 'Roboto', sans-serif;
-  font-size: 12px;
+  background-color: var(--color-neutral-2);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--radius-xl);
+  font-family: var(--font-family);
+  font-size: 13px;
   font-weight: 500;
-  color: #121417;
+  color: var(--color-on-surface);
 }
 
 .actionsRow {
   display: flex;
-  gap: 12px;
-  margin-top: 4px;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-sm);
 }
 
 .btnBook, .btnMessage {
-  padding: 12px 20px;
-  border-radius: 12px;
-  font-family: 'Roboto', sans-serif;
-  font-size: 14px;
+  padding: var(--spacing-md) var(--spacing-xl);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-family);
+  font-size: var(--font-body-lg-2);
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s, border-color 0.2s;
   border: none;
+  flex: 1;
+  text-align: center;
 }
 
 .btnBook {
-  background-color: #F4C550;
-  color: #121417;
+  background-color: var(--color-primary);
+  color: var(--color-on-surface);
 }
 
 .btnBook:hover {
-  background-color: #e0b446;
+  background-color: #e8b848;
 }
 
 .btnMessage {
   background-color: transparent;
-  border: 1px solid #E8E8E9;
-  color: #121417;
+  border: 1px solid var(--color-neutral-3);
+  color: var(--color-on-surface);
 }
 
 .btnMessage:hover {
-  border-color: #121417;
+  background-color: var(--color-neutral-2);
+  border-color: var(--color-on-surface);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .card {
+    padding: var(--spacing-xl);
+  }
+
+  .actionsRow {
+    flex-direction: column;
+  }
 }

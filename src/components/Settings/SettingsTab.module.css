@@ -1,95 +1,140 @@
+/* Design Tokens from Figma */
+:root {
+  --color-primary: #f4c550;
+  --color-surface: #ffffff;
+  --color-on-surface: #121417;
+  --color-neutral-1: #8a8a89;
+  --color-accent: #fbe9ba;
+  --color-neutral-2: #f8f8f8;
+  --color-neutral-3: #e5e5e5;
+  --color-accent-3: #38cd3e;
+  --color-neutral-4: #f4c8ba;
+  --color-accent-4: #5b8def;
+  --color-error: #d93025;
+  --color-error-bg: #fce8e6;
+
+  --font-family: 'Roboto', sans-serif;
+  --font-title-2: 20px;
+  --font-body-lg-2: 16px;
+
+  --spacing-xs: 6px;
+  --spacing-sm: 7px;
+  --spacing-md: 8px;
+  --spacing-lg: 10px;
+  --spacing-xl: 11px;
+  --spacing-xxl: 12px;
+  --spacing-xxxl: 14px;
+
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-xxl: 24px;
+}
+
 .formContainer {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  font-family: 'Roboto', sans-serif;
+  gap: var(--spacing-xxxl);
+  font-family: var(--font-family);
+  width: 100%;
 }
 
 .extraFieldsContainer {
-  background: #FFFFFF;
-  border-radius: 24px;
-  padding: 32px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-neutral-3);
+  border-radius: var(--radius-xxl);
+  padding: var(--spacing-xxxl) var(--spacing-xxl);
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--spacing-xxxl);
 }
 
 .sectionTitle {
   margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  color: #121417;
+  font-size: var(--font-title-2);
+  font-weight: 500;
+  color: var(--color-on-surface);
+  font-family: var(--font-family);
+  line-height: 28px;
 }
 
 .fieldsGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
+  gap: var(--spacing-xl);
 }
 
 .fieldGroup {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--spacing-sm);
 }
 
 .fieldLabel {
   font-size: 14px;
   font-weight: 500;
-  color: rgba(18, 20, 23, 0.55);
+  color: var(--color-neutral-1);
+  font-family: var(--font-family);
+  line-height: 20px;
 }
 
 .inputField {
   width: 100%;
   box-sizing: border-box;
-  padding: 14px 16px;
-  border: 1px solid rgba(18, 20, 23, 0.15);
-  border-radius: 12px;
-  font-family: inherit;
-  font-size: 15px;
-  color: #121417;
-  background-color: #FFFFFF;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border: 1px solid var(--color-neutral-3);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-family);
+  font-size: var(--font-body-lg-2);
+  color: var(--color-on-surface);
+  background-color: var(--color-surface);
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .inputField:focus {
-  border-color: #F4C550;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-accent);
 }
 
 .errorText {
-  font-size: 12px;
-  color: #D93025;
+  font-size: 13px;
+  color: var(--color-error);
+  font-family: var(--font-family);
+  line-height: 18px;
 }
 
 .pillsRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--spacing-md);
 }
 
 .pill {
-  padding: 10px 18px;
+  padding: var(--spacing-sm) var(--spacing-xl);
   border-radius: 999px;
-  border: 1px solid rgba(18, 20, 23, 0.15);
-  background: #FFFFFF;
-  font-family: inherit;
-  font-size: 14px;
+  border: 1px solid var(--color-neutral-3);
+  background: var(--color-surface);
+  font-family: var(--font-family);
+  font-size: var(--font-body-lg-2);
   font-weight: 500;
-  color: #121417;
+  color: var(--color-on-surface);
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.2s, border-color 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
 .pill:hover {
-  background: #F8F9FA;
+  background: var(--color-neutral-2);
+  border-color: var(--color-neutral-3);
 }
 
 .pillActive {
-  background: #F4C550;
-  border-color: #F4C550;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
   font-weight: 600;
+  color: var(--color-on-surface);
 }
 
 .hiddenRadio {
@@ -98,37 +143,152 @@
 
 .saveButton {
   align-self: flex-start;
-  padding: 16px 48px;
+  padding: var(--spacing-md) var(--spacing-xxxl);
   border: none;
-  border-radius: 12px;
-  font-family: inherit;
-  font-size: 18px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-family);
+  font-size: var(--font-body-lg);
   font-weight: 700;
-  color: #121417;
+  color: var(--color-on-surface);
   cursor: pointer;
   transition: background-color 0.2s, opacity 0.2s;
 }
 
 .saveButtonActive {
-  background-color: #F4C550;
+  background-color: var(--color-primary);
 }
 
 .saveButtonActive:hover {
-  background-color: #FFDC86;
+  background-color: #e8b848;
 }
 
 .saveButtonSaving {
-  background-color: #E5E7EB;
+  background-color: var(--color-neutral-2);
   cursor: not-allowed;
   opacity: 0.75;
 }
 
+/* PersonalInfoFields styles */
+.fieldRow {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-xl);
+  margin-bottom: var(--spacing-xxxl);
+}
+
+.fieldRow .fieldGroup {
+  margin-bottom: 0;
+}
+
+/* Teaching/Learning Preferences */
+.prefSection {
+  background: var(--color-surface);
+  border: 1px solid var(--color-neutral-3);
+  border-radius: var(--radius-xxl);
+  padding: var(--spacing-xxxl) var(--spacing-xxl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxxl);
+}
+
+.prefTitle {
+  margin: 0;
+  font-size: var(--font-title-2);
+  font-weight: 500;
+  color: var(--color-on-surface);
+  font-family: var(--font-family);
+  line-height: 28px;
+}
+
+.prefFields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+}
+
+.prefRow {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-xl);
+}
+
+.availabilityGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--spacing-md);
+}
+
+.availabilityDay {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.availabilityDayLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-neutral-1);
+  font-family: var(--font-family);
+  text-align: center;
+}
+
+.availabilitySlots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-height: 80px;
+}
+
+.slotPill {
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-neutral-3);
+  background: var(--color-surface);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-on-surface);
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.slotPill:hover {
+  background: var(--color-neutral-2);
+}
+
+.slotPillActive {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* Responsive */
 @media (max-width: 768px) {
-  .fieldsGrid {
+  .fieldsGrid,
+  .fieldRow,
+  .prefRow {
     grid-template-columns: 1fr;
   }
 
   .saveButton {
     width: 100%;
+  }
+
+  .availabilityGrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .availabilityGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .extraFieldsContainer {
+    padding: var(--spacing-xl);
+  }
+
+  .prefSection {
+    padding: var(--spacing-xl);
   }
 }

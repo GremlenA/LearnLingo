@@ -1,42 +1,73 @@
+/* Design Tokens from Figma */
+:root {
+  --color-primary: #f4c550;
+  --color-surface: #ffffff;
+  --color-on-surface: #121417;
+  --color-neutral-1: #8a8a89;
+  --color-accent: #fbe9ba;
+  --color-neutral-2: #f8f8f8;
+  --color-neutral-3: #e5e5e5;
+
+  --font-family: 'Roboto', sans-serif;
+  --font-title-2: 20px;
+  --font-body-lg-2: 16px;
+
+  --spacing-xs: 6px;
+  --spacing-sm: 7px;
+  --spacing-md: 8px;
+  --spacing-lg: 10px;
+  --spacing-xl: 11px;
+  --spacing-xxl: 12px;
+  --spacing-xxxl: 14px;
+
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-xxl: 24px;
+}
+
 .scheduleCard {
-  background-color: #ffffff;
-  border-radius: 24px;
-  padding: 32px 24px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-  margin-top: 24px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-neutral-3);
+  border-radius: var(--radius-xxl);
+  padding: var(--spacing-xxxl) var(--spacing-xxl);
+  margin-top: var(--spacing-xxxl);
 }
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 24px;
+  margin-bottom: var(--spacing-xxxl);
 }
 
 .title {
-  font-family: 'Roboto', sans-serif;
-  font-size: 20px;
-  font-weight: 600;
-  color: #121417;
+  font-family: var(--font-family);
+  font-size: var(--font-title-2);
+  font-weight: 500;
+  color: var(--color-on-surface);
   margin: 0;
+  line-height: 28px;
 }
 
 .subtitle {
-  font-family: 'Roboto', sans-serif;
-  font-size: 14px;
-  color: #8A8A89;
+  font-family: var(--font-family);
+  font-size: var(--font-body-lg-2);
+  color: var(--color-neutral-1);
+  line-height: 22px;
 }
 
 .gridWrapper {
   width: 100%;
-  overflow-x: auto; /* Добавили скролл на случай маленьких экранов */
+  overflow-x: auto;
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 16px;
-  min-width: 700px; /* Чтобы кнопки не сжимались слишком сильно */
+  gap: var(--spacing-xl);
+  min-width: 700px;
 }
 
 .dayColumn {
@@ -46,26 +77,27 @@
 }
 
 .dayLabel {
-  font-family: 'Roboto', sans-serif;
-  font-size: 14px;
+  font-family: var(--font-family);
+  font-size: 13px;
   font-weight: 500;
-  color: #8A8A89;
-  margin-bottom: 16px;
+  color: var(--color-neutral-1);
+  margin-bottom: var(--spacing-lg);
+  text-align: center;
 }
 
 .slotsWrapper {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--spacing-sm);
   width: 100%;
 }
 
 .slotBtn {
   width: 100%;
-  padding: 12px 0;
-  border-radius: 12px;
-  font-family: 'Roboto', sans-serif;
-  font-size: 14px;
+  padding: var(--spacing-md) 0;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-family);
+  font-size: 13px;
   font-weight: 500;
   border: none;
   cursor: pointer;
@@ -74,21 +106,37 @@
 
 /* Состояние: Не выбран (серый) */
 .unselected {
-  background-color: #F8F8F8;
-  color: #8A8A89;
+  background-color: var(--color-neutral-2);
+  color: var(--color-neutral-1);
 }
 
 .unselected:hover {
-  background-color: #E8E8E9;
+  background-color: var(--color-neutral-3);
 }
 
 /* Состояние: Выбран (желтый) */
 .selected {
-  background-color: #F4C550;
-  color: #121417;
+  background-color: var(--color-primary);
+  color: var(--color-on-surface);
   font-weight: 600;
 }
 
 .selected:hover {
-  background-color: #e0b446;
+  background-color: #e8b848;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .scheduleCard {
+    padding: var(--spacing-xl);
+  }
+
+  .grid {
+    gap: var(--spacing-md);
+  }
+
+  .slotBtn {
+    padding: var(--spacing-sm) 0;
+    font-size: 12px;
+  }
 }

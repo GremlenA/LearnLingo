@@ -1,0 +1,47 @@
+/* Design Tokens from Figma */
+:root {
+  --color-primary: #f4c550;
+  --color-surface: #ffffff;
+  --color-on-surface: #121417;
+  --color-neutral-1: #8a8a89;
+  --color-accent: #fbe9ba;
+  --color-neutral-3: #e5e5e5;
+
+  --font-family: 'Roboto', sans-serif;
+  --font-body-lg-2: 16px;
+
+  --spacing-lg: 10px;
+  --spacing-xl: 11px;
+  --spacing-xxl: 12px;
+  --spacing-xxxl: 14px;
+
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-xxl: 24px;
+}
+
+.tabContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxxl);
+  font-family: var(--font-family);
+  width: 100%;
+}
+
+.reviewsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+}
+
+.emptyState {
+  background: var(--color-surface);
+  border: 1px solid var(--color-neutral-3);
+  border-radius: var(--radius-xxl);
+  padding: var(--spacing-xxxl);
+  text-align: center;
+  color: var(--color-neutral-1);
+  font-family: var(--font-family);
+  font-size: var(--font-body-lg-2);
+  line-height: 22px;
+}

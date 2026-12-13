@@ -103,8 +103,12 @@ export const FavoritesTab = () => {
 
   if (isLoading && displayedTeachers.length === 0) {
     return (
-      <div className={css.stateBox}>
-        <p className={css.stateText}>Loading your favorite teachers...</p>
+      <div className={css.favoritesContainer}>
+        <div className={css.cardsList}>
+          {[1, 2, 3].map((i) => (
+            <div key={i} className={`${css.skeleton} ${css.cardSkeleton}`} />
+          ))}
+        </div>
       </div>
     );
   }

@@ -1,85 +1,288 @@
+/* Design Tokens from Figma */
+:root {
+  --color-primary: #f4c550;
+  --color-surface: #ffffff;
+  --color-on-surface: #121417;
+  --color-neutral-1: #8a8a89;
+  --color-accent: #fbe9ba;
+  --color-neutral-2: #f8f8f8;
+  --color-neutral-3: #e5e5e5;
+  --color-accent-3: #38cd3e;
+  --color-neutral-4: #f4c8ba;
+  --color-accent-4: #5b8def;
+
+  --font-family: 'Roboto', sans-serif;
+
+  --font-display: 32px;
+  --font-headline: 27px;
+  --font-headline-2: 24px;
+  --font-title: 22px;
+  --font-title-2: 20px;
+  --font-title-3: 20px;
+  --font-body-lg: 18px;
+  --font-body-lg-2: 16px;
+
+  --spacing-xs: 6px;
+  --spacing-sm: 7px;
+  --spacing-md: 8px;
+  --spacing-lg: 10px;
+  --spacing-xl: 11px;
+  --spacing-xxl: 12px;
+  --spacing-xxxl: 14px;
+
+  --radius-none: 0px;
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-xxl: 24px;
+}
+
 .gridContainer {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
-    width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-xl);
+  width: 100%;
 }
 
 .statCard {
-    background-color: #FFFFFF;
-    /* Меняем на белый, чтобы выделить на сером фоне страницы */
-    border: 1px solid rgba(18, 20, 23, 0.05);
-    /* Добавляем легкую границу */
-    border-radius: 24px;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-neutral-3);
+  border-radius: var(--radius-xxl);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  min-height: 140px;
 }
 
 .balanceCard {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: stretch;
-    /* Заставляем внутренний div растянуться до самого низа */
-    gap: 12px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 12px;
 }
 
 .balanceCard .cardValue {
-    white-space: nowrap;
+  white-space: nowrap;
 }
 
-.balanceCard>div {
-    display: flex;
-    flex-direction: column;
+.balanceCard > div {
+  display: flex;
+  flex-direction: column;
 }
 
 .cardTitle {
-    font-size: 16px;
-    color: #8A8A89;
-    /* Серый цвет для заголовков */
-    margin-bottom: 12px;
-    font-weight: 500;
-    font-family: 'Roboto', sans-serif;
+  font-size: var(--font-body-lg-2);
+  color: var(--color-neutral-1);
+  margin-bottom: var(--spacing-md);
+  font-weight: 500;
+  font-family: var(--font-family);
+  line-height: 22px;
 }
 
 .cardValue {
-    font-size: 32px;
-    font-weight: 700;
-    color: #121417;
-    margin-bottom: 8px;
-    font-family: 'Roboto', sans-serif;
+  font-size: var(--font-display);
+  font-weight: 700;
+  color: var(--color-on-surface);
+  margin-bottom: var(--spacing-sm);
+  font-family: var(--font-family);
+  line-height: 36px;
 }
 
 .cardSubtext {
-    font-size: 14px;
-    color: #8A8A89;
-    margin-top: auto;
-    font-family: 'Roboto', sans-serif;
+  font-size: 14px;
+  color: var(--color-neutral-1);
+  margin-top: auto;
+  font-family: var(--font-family);
+  line-height: 20px;
 }
 
 .cardSubtextSuccess {
-    font-size: 14px;
-    color: #38CD3E;
-    font-weight: 500;
-    margin-top: auto;
-    font-family: 'Roboto', sans-serif;
+  font-size: 14px;
+  color: var(--color-accent-3);
+  font-weight: 500;
+  margin-top: auto;
+  font-family: var(--font-family);
+  line-height: 20px;
 }
 
 .topUpBtn {
-    align-self: flex-start;
-    background-color: #F4C550;
-    border: none;
-    border-radius: 12px;
-    padding: 12px 24px;
-    font-size: 16px;
-    font-weight: 700;
-    color: #121417;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background-color 0.2s;
-    font-family: 'Roboto', sans-serif;
+  align-self: flex-start;
+  background-color: var(--color-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 12px 24px;
+  font-size: var(--font-body-lg-2);
+  font-weight: 700;
+  color: var(--color-on-surface);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+  font-family: var(--font-family);
 }
 
 .topUpBtn:hover {
-    background-color: #F3B249;
+  background-color: #e8b848;
+}
+
+/* Skeleton loading state */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-neutral-2) 25%,
+    var(--color-neutral-3) 50%,
+    var(--color-neutral-2) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.errorContainer {
+  grid-column: 1 / -1;
+  padding: var(--spacing-xxxl);
+  text-align: center;
+  color: var(--color-neutral-1);
+  font-family: var(--font-family);
+}
+
+.fullContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxxl);
+  width: 100%;
+}
+
+/* Active Tutors Section */
+.activeTutorsContainer {
+  width: 100%;
+}
+
+.sectionTitle {
+  font-size: var(--font-headline-2);
+  font-weight: 500;
+  color: var(--color-on-surface);
+  margin-bottom: var(--spacing-xl);
+  font-family: var(--font-family);
+  line-height: 28px;
+}
+
+.tutorsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-xl);
+  width: 100%;
+}
+
+.tutorCard {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-neutral-3);
+  border-radius: var(--radius-xxl);
+  padding: var(--spacing-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  min-height: 120px;
+}
+
+.tutorAvatarWrapper {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.tutorAvatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tutorInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.tutorName {
+  font-size: var(--font-title-3);
+  font-weight: 500;
+  color: var(--color-on-surface);
+  margin: 0;
+  font-family: var(--font-family);
+  line-height: 24px;
+}
+
+.tutorLanguage {
+  font-size: var(--font-body-lg-2);
+  color: var(--color-neutral-1);
+  margin: 0;
+  font-family: var(--font-family);
+  line-height: 22px;
+}
+
+.nextLesson {
+  font-size: 14px;
+  color: var(--color-accent-4);
+  font-weight: 500;
+  margin: var(--spacing-xs) 0 0;
+  font-family: var(--font-family);
+  line-height: 20px;
+}
+
+.emptyText {
+  font-size: var(--font-body-lg-2);
+  color: var(--color-neutral-1);
+  text-align: center;
+  padding: var(--spacing-xxxl);
+  font-family: var(--font-family);
+  line-height: 22px;
+}
+
+/* Skeleton for tutor cards */
+.tutorCard.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-neutral-2) 25%,
+    var(--color-neutral-3) 50%,
+    var(--color-neutral-2) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .gridContainer {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .tutorsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .gridContainer {
+    grid-template-columns: 1fr;
+  }
+
+  .tutorsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .balanceCard {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .topUpBtn {
+    width: 100%;
+    text-align: center;
+  }
 }

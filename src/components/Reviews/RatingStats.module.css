@@ -1,11 +1,39 @@
+/* Design Tokens from Figma */
+:root {
+  --color-primary: #f4c550;
+  --color-surface: #ffffff;
+  --color-on-surface: #121417;
+  --color-neutral-1: #8a8a89;
+  --color-accent: #fbe9ba;
+  --color-neutral-3: #e5e5e5;
+
+  --font-family: 'Roboto', sans-serif;
+  --font-display: 32px;
+  --font-headline: 27px;
+  --font-headline-2: 24px;
+  --font-title-2: 20px;
+  --font-body-lg-2: 16px;
+
+  --spacing-xs: 6px;
+  --spacing-sm: 7px;
+  --spacing-md: 8px;
+  --spacing-lg: 10px;
+  --spacing-xl: 11px;
+  --spacing-xxl: 12px;
+  --spacing-xxxl: 14px;
+
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-xxl: 24px;
+}
+
 .statsContainer {
   display: flex;
-  background: #FFFFFF;
-  border: 1px solid rgba(18, 20, 23, 0.1); /* Нежная рамка, как у ReviewCard */
-  border-radius: 16px;
-  padding: 32px;
-  margin-bottom: 32px;
-  gap: 64px; /* Расстояние между левым (цифра) и правым (полоски) блоками */
+  background: var(--color-surface);
+  border: 1px solid var(--color-neutral-3);
+  border-radius: var(--radius-xxl);
+  padding: var(--spacing-xxxl) var(--spacing-xxxl);
+  gap: var(--spacing-xxxl);
   align-items: center;
 }
 
@@ -14,61 +42,64 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-sm);
   min-width: 140px;
 }
 
 .bigNumber {
-  color: #121417;
-  font-size: 64px;
+  color: var(--color-on-surface);
+  font-size: 48px;
   font-weight: 500;
   line-height: 1;
-  font-family: 'Helvetica Neue', 'Roboto', sans-serif;
+  font-family: var(--font-family);
   letter-spacing: -2%;
 }
 
 .starsContainer {
   display: flex;
-  gap: 4px;
-  margin-bottom: 4px;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-xs);
 }
 
 .reviewsCount {
-  color: rgba(18, 20, 23, 0.5);
-  font-size: 16px;
-  font-family: 'Helvetica Neue', 'Roboto', sans-serif;
+  color: var(--color-neutral-1);
+  font-size: var(--font-body-lg-2);
+  font-family: var(--font-family);
+  line-height: 22px;
 }
 
 /* --- ПРАВАЯ ЧАСТЬ (ПОЛОСКИ) --- */
 .progressBarsWrapper {
   display: flex;
   flex-direction: column;
-  gap: 12px; /* Отступы между строками рейтинга */
-  flex: 1; /* Занимает всё оставшееся пространство справа */
+  gap: var(--spacing-md);
+  flex: 1;
+  max-width: 500px;
 }
 
 .progressRow {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--spacing-lg);
 }
 
 .rowLabel {
   display: flex;
   align-items: center;
-  gap: 4px;
-  min-width: 24px;
-  color: #121417;
-  font-size: 14px;
+  gap: var(--spacing-sm);
+  min-width: 28px;
+  color: var(--color-on-surface);
+  font-size: var(--font-body-lg-2);
   font-weight: 500;
-  font-family: 'Helvetica Neue', 'Roboto', sans-serif;
+  font-family: var(--font-family);
+  line-height: 22px;
 }
 
 /* Серый фон полоски (Track) */
 .barTrack {
-  flex: 1; /* Полоска тянется на всю доступную ширину */
+  flex: 1;
   height: 8px;
-  background-color: rgba(18, 20, 23, 0.05); /* Очень светлый серый */
+  background-color: var(--color-neutral-2);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -76,28 +107,34 @@
 /* Желтая заливка (Fill) */
 .barFill {
   height: 100%;
-  background-color: #F4C550;
+  background-color: var(--color-primary);
   border-radius: 4px;
-  transition: width 0.5s ease-in-out; /* Плавная анимация при загрузке данных */
+  transition: width 0.5s ease-in-out;
 }
 
 .rowCount {
-  min-width: 20px;
+  min-width: 24px;
   text-align: right;
-  color: rgba(18, 20, 23, 0.5);
-  font-size: 14px;
-  font-family: 'Helvetica Neue', 'Roboto', sans-serif;
+  color: var(--color-neutral-1);
+  font-size: var(--font-body-lg-2);
+  font-family: var(--font-family);
+  line-height: 22px;
 }
 
-/* Адаптивность для мобилок: складываем блоки друг под друга */
+/* Responsive */
 @media (max-width: 768px) {
   .statsContainer {
     flex-direction: column;
-    gap: 32px;
-    padding: 24px;
+    gap: var(--spacing-xxxl);
+    padding: var(--spacing-xl);
   }
-  
+
   .progressBarsWrapper {
     width: 100%;
+    max-width: none;
+  }
+
+  .bigNumber {
+    font-size: 36px;
   }
 }

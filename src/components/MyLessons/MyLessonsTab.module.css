@@ -1,103 +1,243 @@
-.tabContainer {
-  margin-top: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  font-family: 'Roboto', sans-serif;
+/* Design Tokens from Figma */
+:root {
+  --color-primary: #f4c550;
+  --color-surface: #ffffff;
+  --color-on-surface: #121417;
+  --color-neutral-1: #8a8a89;
+  --color-accent: #fbe9ba;
+  --color-neutral-2: #f8f8f8;
+  --color-neutral-3: #e5e5e5;
+  --color-accent-3: #38cd3e;
+  --color-neutral-4: #f4c8ba;
+  --color-accent-4: #5b8def;
+  --color-badge-confirmed-bg: #e6f4ea;
+  --color-badge-confirmed-text: #1e8e3e;
+  --color-badge-pending-bg: #fef7e0;
+  --color-badge-pending-text: #e37400;
+  --color-badge-completed-bg: #f1f3f4;
+  --color-badge-completed-text: #5f6368;
+  --color-badge-canceled-bg: #fce8e6;
+  --color-badge-canceled-text: #d93025;
+
+  --font-family: 'Roboto', sans-serif;
+  --font-display: 32px;
+  --font-headline: 27px;
+  --font-headline-2: 24px;
+  --font-title: 22px;
+  --font-title-2: 20px;
+  --font-title-3: 20px;
+  --font-body-lg: 18px;
+  --font-body-lg-2: 16px;
+
+  --spacing-xs: 6px;
+  --spacing-sm: 7px;
+  --spacing-md: 8px;
+  --spacing-lg: 10px;
+  --spacing-xl: 11px;
+  --spacing-xxl: 12px;
+  --spacing-xxxl: 14px;
+
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-xxl: 24px;
 }
 
+.tabContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxxl);
+  width: 100%;
+  font-family: var(--font-family);
+}
+
+/* Top Summary - метрики как в ProgressTab */
+.topSummary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-xl);
+  width: 100%;
+}
+
+.summaryCard {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-neutral-3);
+  border-radius: var(--radius-xxl);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  min-height: 120px;
+}
+
+.summaryTitle {
+  font-size: var(--font-body-lg-2);
+  color: var(--color-neutral-1);
+  margin-bottom: var(--spacing-md);
+  font-weight: 500;
+  font-family: var(--font-family);
+  line-height: 22px;
+}
+
+.summaryValue {
+  font-size: var(--font-display);
+  font-weight: 700;
+  color: var(--color-on-surface);
+  margin-bottom: var(--spacing-sm);
+  font-family: var(--font-family);
+  line-height: 36px;
+}
+
+.summarySubtext {
+  font-size: 14px;
+  color: var(--color-neutral-1);
+  margin-top: auto;
+  font-family: var(--font-family);
+  line-height: 20px;
+}
+
+/* Controls Row with Filter Pills */
 .controlsRow {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: var(--spacing-xl);
 }
 
-.filters {
+.filterPills {
   display: flex;
-  gap: 12px;
+  gap: var(--spacing-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-neutral-3);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-sm);
 }
 
-.filterBtn {
-  padding: 8px 16px;
-  border-radius: 20px;
-  border: 1px solid #E5E7EB;
-  background-color: #FFFFFF;
-  color: #121417;
-  font-family: inherit;
-  font-weight: 600;
-  font-size: 14px;
+.filterPill {
+  padding: var(--spacing-sm) var(--spacing-xl);
+  border-radius: var(--radius-lg);
+  border: none;
+  background: transparent;
+  color: var(--color-neutral-1);
+  font-family: var(--font-family);
+  font-weight: 500;
+  font-size: var(--font-body-lg-2);
   cursor: pointer;
-  transition: background-color 0.2s, border-color 0.2s;
+  transition: all 0.2s;
+  white-space: nowrap;
 }
 
-.filterBtn:hover {
-  background: rgba(18, 20, 23, 0.05);
+.filterPill:hover {
+  color: var(--color-on-surface);
+  background: var(--color-neutral-2);
 }
 
-.filterBtn.active {
-  background-color: #F4C550;
-  border-color: #F4C550;
+.filterPill.active {
+  background: var(--color-primary);
+  color: var(--color-on-surface);
+  font-weight: 600;
 }
 
 .bookBtn {
-  background-color: #F4C550;
-  border-radius: 12px;
-  padding: 10px 20px;
+  background-color: var(--color-primary);
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-md) var(--spacing-xxl);
   font-weight: 700;
-  font-size: 14px;
-  color: #121417;
+  font-size: var(--font-body-lg-2);
+  color: var(--color-on-surface);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   transition: background-color 0.2s;
+  border: none;
+  font-family: var(--font-family);
 }
 
 .bookBtn:hover {
-  background-color: #FFDC86;
+  background-color: #e8b848;
 }
 
+/* Lessons List */
 .lessonsList {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--spacing-lg);
 }
 
 .emptyState {
-  background: #FFFFFF;
-  border: 1px solid rgba(18, 20, 23, 0.1);
-  border-radius: 16px;
-  padding: 48px 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-neutral-3);
+  border-radius: var(--radius-xxl);
+  padding: var(--spacing-xxxl) var(--spacing-xl);
   text-align: center;
-  color: rgba(18, 20, 23, 0.55);
+  color: var(--color-neutral-1);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: var(--spacing-lg);
 }
 
 .emptyText {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--font-body-lg-2);
+  font-family: var(--font-family);
+  line-height: 22px;
 }
 
 .findTeacherLink {
-  color: #121417;
+  color: var(--color-primary);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--font-body-lg-2);
   text-decoration: underline;
+  font-family: var(--font-family);
 }
 
-@media (max-width: 768px) {
-  .filters {
-    overflow-x: auto;
+/* Skeleton loading state */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-neutral-2) 25%,
+    var(--color-neutral-3) 50%,
+    var(--color-neutral-2) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .topSummary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .controlsRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filterPills {
     width: 100%;
-    padding-bottom: 4px;
+    justify-content: center;
   }
 
   .bookBtn {
     width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .topSummary {
+    grid-template-columns: 1fr;
+  }
+
+  .filterPills {
+    flex-wrap: wrap;
   }
 }
