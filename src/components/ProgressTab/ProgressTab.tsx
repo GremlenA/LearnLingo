@@ -11,14 +11,14 @@ export const ProgressTab = () => {
     weekly_streak,
     lessons_balance,
     isLoading,
-    error
+    error,
   } = useStudentProgress();
 
   if (isLoading) {
     return (
       <div className={css.fullContainer}>
         <div className={css.gridContainer}>
-          {[1, 2, 3, 4].map(i => (
+          {[1, 2, 3, 4].map((i) => (
             <div key={i} className={`${css.statCard} ${css.skeleton}`} />
           ))}
         </div>
@@ -64,13 +64,10 @@ export const ProgressTab = () => {
         </div>
 
         {/* 4. Prepaid Balance */}
-        <div className={`${css.statCard} ${css.balanceCard}`}>
-          <div>
-            <p className={css.cardTitle}>Prepaid Balance</p>
-            <h3 className={css.cardValue}>{lessons_balance} lessons</h3>
-            <p className={css.cardSubtext}>Available to book</p>
-          </div>
-          <button className={css.topUpBtn}>+ Top up</button>
+        <div className={css.statCard}>
+          <p className={css.cardTitle}>Prepaid Balance</p>
+          <h3 className={css.cardValue}>{lessons_balance} lessons</h3>
+          <p className={css.cardSubtext}>Available to book</p>
         </div>
       </div>
 
