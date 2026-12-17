@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { collection, query, where, onSnapshot, orderBy, limit, getDocs } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, getDocs } from 'firebase/firestore';
 import { db } from '../firebase/getFirestore';
 import { useAuthStore } from '../store/authStore';
 
@@ -8,20 +8,17 @@ export interface ActiveTutor {
   name: string;
   surname: string;
   languages: string[];
-  spokenLanguages?: string[];
-  levels: string[];
-  price_per_hour: number;
+  specialization: string;
   avatar_url: string;
-  rating: number;
-  lessons_done: number;
-  nextLesson?: {
-    dateStr: string;
-    time: string;
-    status: string;
-  };
+  lessonsTogether: number;
+  upcomingLessonsCount: number;
 }
 
-export const useActiveTutors = (): { tutors: ActiveTutor[]; isLoading: boolean; error: string | null } => {
+export const useActiveTutors = (): {
+  tutors: ActiveTutor[];
+  isLoading: boolean;
+  error: string | null;
+} => {
   const { user, userData } = useAuthStore();
   const [tutors, setTutors] = useState<ActiveTutor[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -39,123 +36,141 @@ export const useActiveTutors = (): { tutors: ActiveTutor[]; isLoading: boolean; 
 
     let isMounted = true;
 
-    // Сначала получаем уроки студента один раз (getDocs), чтобы найти ID преподавателей
-    const fetchData = async () => {
-      try {
-        const lessonsRef = collection(db, 'lessons');
-        const lessonsQuery = query(
-          lessonsRef,
-          where('studentId', '==', user.uid),
-          where('status', 'in', ['confirmed', 'completed', 'pending']),
-          orderBy('createdAt', 'desc'),
-          limit(20)
-        );
-
-        const lessonsSnapshot = await getDocs(lessonsQuery);
-        const lessons = lessonsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as any[];
-
-        // Уникальные ID преподавателей из уроков
-        const teacherIdsFromLessons = [...new Set(lessons.map(l => l.teacherId).filter(Boolean))];
-
-        // Также добавляем из избранного
-        const favoriteIds = userData?.favorites || [];
-        const allTeacherIds = [...new Set([...teacherIdsFromLessons, ...favoriteIds])];
-
-        if (!isMounted) return;
-
-        if (allTeacherIds.length === 0) {
-          setTutors([]);
-          setIsLoading(false);
-          return;
-        }
-
-        // Получаем профили преподавателей из users коллекции
-        const usersRef = collection(db, 'users');
-        const teachersMap = new Map<string, any>();
-
-        // Firestore 'in' query ограничен 10 элементами, разбиваем на чанки
-        const chunkArray = (arr: string[], size: number) =>
-          Array.from({ length: Math.ceil(arr.length / size) }, (_, i) => arr.slice(i * size, i * size + size));
-
-        const idChunks = chunkArray(allTeacherIds, 10);
-
-        for (const chunk of idChunks) {
-          const teachersQuery = query(usersRef, where('__name__', 'in', chunk), where('role', '==', 'teacher'));
-          const teachersSnapshot = await getDocs(teachersQuery);
-
-          teachersSnapshot.forEach(doc => {
-            teachersMap.set(doc.id, doc.data());
-          });
-        }
-
-        if (!isMounted) return;
-
-        // Формируем список активных тьюторов
-        const activeTutors: ActiveTutor[] = allTeacherIds.map(teacherId => {
-          const teacherData = teachersMap.get(teacherId);
-          const teacherLessons = lessons.filter(l => l.teacherId === teacherId);
-
-          // Находим ближайший урок
-          const upcomingLesson = teacherLessons
-            .filter(l => l.status === 'confirmed' || l.status === 'pending')
-            .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())[0];
-
-          return {
-            id: teacherId,
-            name: teacherData?.firstName || teacherData?.name || 'Unknown',
-            surname: teacherData?.lastName || teacherData?.surname || '',
-            languages: teacherData?.languages || teacherData?.language ? [teacherData.language] : ['English'],
-            spokenLanguages: teacherData?.spokenLanguages || [],
-            levels: teacherData?.levels || teacherData?.specializationLevel ? [teacherData.specializationLevel] : ['B2'],
-            price_per_hour: teacherData?.hourlyRate || teacherData?.price_per_hour || 0,
-            avatar_url: teacherData?.photoURL || teacherData?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(teacherData?.firstName + ' ' + teacherData?.lastName || 'Teacher')}&background=FBE9BA&color=121417&size=128&bold=true`,
-            rating: teacherData?.rating || 0,
-            lessons_done: teacherData?.lessons_done || 0,
-            nextLesson: upcomingLesson ? {
-              dateStr: upcomingLesson.dateStr || upcomingLesson.day || '',
-              time: upcomingLesson.time || upcomingLesson.startTime || '',
-              status: upcomingLesson.status
-            } : undefined
-          };
-        }).filter(t => t.name !== 'Unknown'); // Фильтруем не найденных
-
-        setTutors(activeTutors);
-        setIsLoading(false);
-      } catch (err) {
-        console.error('Error fetching active tutors:', err);
-        if (isMounted) {
-          setError('Failed to load tutors');
-          setIsLoading(false);
-        }
-      }
-    };
-
-    fetchData();
-
-    // Также подписываемся на изменения уроков для обновления в реальном времени
     const lessonsRef = collection(db, 'lessons');
-    const lessonsQuery = query(
-      lessonsRef,
-      where('studentId', '==', user.uid),
-      where('status', 'in', ['confirmed', 'completed', 'pending']),
-      orderBy('createdAt', 'desc'),
-      limit(20)
-    );
+    const lessonsQuery = query(lessonsRef, where('studentId', '==', user.uid));
 
-    const unsubscribeLessons = onSnapshot(lessonsQuery, () => {
-      // При изменении уроков просто перезагружаем данные
-      fetchData();
-    }, (err) => {
-      console.error('Lessons snapshot error:', err);
-      if (isMounted) {
-        setError('Failed to listen for lessons');
-        setIsLoading(false);
+    const unsubscribe = onSnapshot(
+      lessonsQuery,
+      async (lessonsSnapshot) => {
+        try {
+          const allLessons = lessonsSnapshot.docs.map((d) => ({
+            id: d.id,
+            ...d.data(),
+          })) as any[];
+
+          // Берём только активные или завершённые уроки (исключаем canceled)
+          const relevantLessons = allLessons.filter(
+            (l) =>
+              l.status === 'confirmed' ||
+              l.status === 'scheduled' ||
+              l.status === 'pending' ||
+              l.status === 'completed'
+          );
+
+          const teacherIdsFromLessons = [
+            ...new Set(relevantLessons.map((l) => l.teacherId).filter(Boolean)),
+          ];
+          const favoriteIds = userData?.favorites || [];
+          const allTeacherIds = [
+            ...new Set([...teacherIdsFromLessons, ...favoriteIds]),
+          ];
+
+          if (!isMounted) return;
+
+          if (allTeacherIds.length === 0) {
+            setTutors([]);
+            setIsLoading(false);
+            return;
+          }
+
+          const usersRef = collection(db, 'users');
+          const teachersMap = new Map<string, any>();
+
+          const chunkArray = (arr: string[], size: number) =>
+            Array.from({ length: Math.ceil(arr.length / size) }, (_, i) =>
+              arr.slice(i * size, i * size + size)
+            );
+
+          for (const chunk of chunkArray(allTeacherIds, 10)) {
+            const teachersQuery = query(usersRef, where('__name__', 'in', chunk));
+            const teachersSnapshot = await getDocs(teachersQuery);
+            teachersSnapshot.forEach((docSnap) => {
+              teachersMap.set(docSnap.id, docSnap.data());
+            });
+          }
+
+          if (!isMounted) return;
+
+          const activeTutors: ActiveTutor[] = allTeacherIds
+            .map((teacherId) => {
+              const teacherData = teachersMap.get(teacherId);
+              if (!teacherData) return null;
+
+              const teacherLessons = relevantLessons.filter(
+                (l) => l.teacherId === teacherId
+              );
+
+              const lessonsTogether = teacherLessons.length;
+              const upcomingLessonsCount = teacherLessons.filter(
+                (l) =>
+                  l.status === 'confirmed' ||
+                  l.status === 'scheduled' ||
+                  l.status === 'pending'
+              ).length;
+
+              // Корректно собираем языки без бага с приоритетом операторов
+              const rawLanguages = teacherData.languages;
+              const languages: string[] = Array.isArray(rawLanguages) && rawLanguages.length > 0
+                ? rawLanguages
+                : teacherData.language
+                ? [teacherData.language]
+                : ['English'];
+
+              // Подзаголовок специализации (как в макете: "English • Conversational & Business")
+              const specialization =
+                teacherData.specialization ||
+                teacherData.lesson_info ||
+                teacherData.specializationLevel ||
+                (Array.isArray(teacherData.levels) && teacherData.levels.length > 0
+                  ? teacherData.levels.slice(0, 2).join(' & ')
+                  : 'General & Conversational');
+
+              const firstName = teacherData.firstName || teacherData.name || '';
+              const lastName = teacherData.lastName || teacherData.surname || '';
+              const avatarUrl =
+                teacherData.photoURL ||
+                (teacherData.avatar_url && !teacherData.avatar_url.includes('ui-avatars.com')
+                  ? teacherData.avatar_url
+                  : '');
+
+              return {
+                id: teacherId,
+                name: firstName || teacherData.displayName || 'Teacher',
+                surname: lastName,
+                languages,
+                specialization,
+                avatar_url: avatarUrl,
+                lessonsTogether,
+                upcomingLessonsCount,
+              };
+            })
+            .filter(Boolean) as ActiveTutor[];
+
+          // Сначала показываем тех, с кем уже были или запланированы уроки
+          activeTutors.sort((a, b) => b.lessonsTogether - a.lessonsTogether);
+
+          setTutors(activeTutors);
+          setIsLoading(false);
+        } catch (err) {
+          console.error('Error fetching active tutors:', err);
+          if (isMounted) {
+            setError('Failed to load tutors');
+            setIsLoading(false);
+          }
+        }
+      },
+      (err) => {
+        console.error('Lessons snapshot error:', err);
+        if (isMounted) {
+          setError('Failed to listen for lessons');
+          setIsLoading(false);
+        }
       }
-    });
+    );
 
     return () => {
       isMounted = false;
-      unsubscribeLessons();
+      unsubscribe();
     };
   }, [user?.uid, userData?.favorites]);
 
