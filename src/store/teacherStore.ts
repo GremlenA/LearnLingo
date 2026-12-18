@@ -1,16 +1,70 @@
 import { create } from 'zustand';
-import { collection, query, where, getDocs, doc, updateDoc } from 'firebase/firestore';
+import {
+  collection,
+  query,
+  where,
+  getDocs,
+  doc,
+  updateDoc,
+} from 'firebase/firestore';
 import { db } from '../firebase/getFirestore';
 
+export type LessonStatus =
+  | 'pending'
+  | 'confirmed'
+  | 'scheduled'
+  | 'completed'
+  | 'canceled'
+  | 'cancelled';
+
+export interface Lesson {
+  id: string;
+  teacherId?: string;
+  studentId?: string;
+  teacherName?: string;
+  studentName?: string;
+  teacherAvatarUrl?: string;
+  courseType?: string;
+  subject?: string;
+  lessonType?: string;
+  startTime?: string;
+  dateStr?: string;
+  time?: string;
+  durationMinutes?: number;
+  status: LessonStatus | string;
+  meetingUrl?: string;
+  createdAt?: string;
+  completedAt?: string;
+  [key: string]: unknown;
+}
+
+export interface TeacherStudent {
+  id: string;
+  displayName?: string | null;
+  firstName?: string;
+  lastName?: string;
+  photoURL?: string | null;
+  email?: string | null;
+  assignedTeacherId?: string;
+  [key: string]: unknown;
+}
+
 interface TeacherState {
-  upcomingLessons: any[];
-  myStudents: any[];
-  reviews: any[];
+  upcomingLessons: Lesson[];
+  myStudents: TeacherStudent[];
+  reviews: Record<string, unknown>[];
   isLoading: boolean;
   fetchTeacherData: (teacherId: string) => Promise<void>;
-  updateLessonStatus: (lessonId: string, newStatus: string) => Promise<void>;
-  addNewLesson: (lesson: any) => void;
-  rescheduleLesson: (lessonId: string, newStartTime: string, newDateStr: string) => Promise<void>;
+  updateLessonStatus: (
+    lessonId: string,
+    newStatus: LessonStatus | string
+  ) => Promise<void>;
+  addNewLesson: (lesson: Lesson) => void;
+  rescheduleLesson: (
+    lessonId: string,
+    newStartTime: string,
+    newDateStr: string
+  ) => Promise<void>;
 }
 
 export const useTeacherStore = create<TeacherState>((set) => ({
@@ -22,13 +76,31 @@ export const useTeacherStore = create<TeacherState>((set) => ({
   fetchTeacherData: async (teacherId: string) => {
     set({ isLoading: true });
     try {
-      const lessonsQuery = query(collection(db, 'lessons'), where('teacherId', '==', teacherId));
+      const lessonsQuery = query(
+        collection(db, 'lessons'),
+        where('teacherId', '==', teacherId)
+      );
       const lessonsSnapshot = await getDocs(lessonsQuery);
-      const lessons = lessonsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+      const lessons: Lesson[] = lessonsSnapshot.docs.map((docSnap) => {
+        const data = docSnap.data();
+        return {
+          ...data,
+          id: docSnap.id,
+          status: (data.status as LessonStatus | string) || 'pending',
+        } as Lesson;
+      });
 
-      const studentsQuery = query(collection(db, 'users'), where('assignedTeacherId', '==', teacherId));
+      const studentsQuery = query(
+        collection(db, 'users'),
+        where('assignedTeacherId', '==', teacherId)
+      );
       const studentsSnapshot = await getDocs(studentsQuery);
-      const students = studentsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+      const students: TeacherStudent[] = studentsSnapshot.docs.map(
+        (docSnap) => ({
+          id: docSnap.id,
+          ...(docSnap.data() as Omit<TeacherStudent, 'id'>),
+        })
+      );
 
       set({
         upcomingLessons: lessons,
@@ -41,11 +113,13 @@ export const useTeacherStore = create<TeacherState>((set) => ({
     }
   },
 
-  updateLessonStatus: async (lessonId: string, newStatus: string) => {
+  updateLessonStatus: async (lessonId: string, newStatus: LessonStatus | string) => {
     try {
       const lessonRef = doc(db, 'lessons', lessonId);
       const extraFields =
-        newStatus === 'completed' ? { completedAt: new Date().toISOString() } : {};
+        newStatus === 'completed'
+          ? { completedAt: new Date().toISOString() }
+          : {};
 
       await updateDoc(lessonRef, {
         status: newStatus,
@@ -64,13 +138,17 @@ export const useTeacherStore = create<TeacherState>((set) => ({
     }
   },
 
-  addNewLesson: (lesson: any) => {
+  addNewLesson: (lesson: Lesson) => {
     set((state) => ({
       upcomingLessons: [lesson, ...state.upcomingLessons],
     }));
   },
 
-  rescheduleLesson: async (lessonId: string, newStartTime: string, newDateStr: string) => {
+  rescheduleLesson: async (
+    lessonId: string,
+    newStartTime: string,
+    newDateStr: string
+  ) => {
     try {
       const lessonRef = doc(db, 'lessons', lessonId);
       await updateDoc(lessonRef, {
@@ -82,7 +160,12 @@ export const useTeacherStore = create<TeacherState>((set) => ({
       set((state) => ({
         upcomingLessons: state.upcomingLessons.map((lesson) =>
           lesson.id === lessonId
-            ? { ...lesson, startTime: newStartTime, dateStr: newDateStr, status: 'confirmed' }
+            ? {
+                ...lesson,
+                startTime: newStartTime,
+                dateStr: newDateStr,
+                status: 'confirmed',
+              }
             : lesson
         ),
       }));
