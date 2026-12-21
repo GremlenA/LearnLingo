@@ -1,47 +1,30 @@
-import { buildLesson, calendarSlot } from '../../lesson';
+import { useTeacherBooking } from '../../hooks/useTeacherBooking';
+import { LessonFields } from '../LessonFields';
+import type { StudentCardData } from '../../types';
+import { calendarSlot } from '../../lesson';
 import React, { useState, useEffect } from 'react';
-import { collection, addDoc } from 'firebase/firestore';
-import { db } from '../../firebase/getFirestore';
-import { useAuthStore } from '../../store/authStore';
-import { useTeacherStore } from '../../store/teacherStore';
 import closeImg from '../../assets/images/close.svg';
 import css from './ScheduleLessonModal.module.css';
 
 interface ScheduleLessonModalProps {
   onClose: () => void;
-  students: any[];
+  students: StudentCardData[];
 }
-
-const getStudentDisplayName = (student: any): string => {
-  if (!student) return 'Student';
-  if (student.fullName?.trim()) return student.fullName.trim();
-  const combined = `${student.firstName || ''} ${student.lastName || ''}`.trim();
-  if (combined) return combined;
-  return student.displayName || student.name || student.email || 'Student';
-};
 
 export const ScheduleLessonModal: React.FC<ScheduleLessonModalProps> = ({
   onClose,
   students = [],
 }) => {
-  const { user, userData } = useAuthStore();
-  const { addNewLesson } = useTeacherStore();
-
   const today = new Date();
   const [currentMonth, setCurrentMonth] = useState(
     new Date(today.getFullYear(), today.getMonth(), 1)
   );
   const [selectedDate, setSelectedDate] = useState<number>(today.getDate());
   const [selectedTime, setSelectedTime] = useState<string>('18:00');
-  const [selectedStudentId, setSelectedStudentId] = useState<string>('');
-  const [meetingUrl, setMeetingUrl] = useState<string>('');
+  const [studentId, setStudentId] = useState('');
+  const selectedStudent = students.find(student => student.id === studentId) || students[0];
+  const { fields, meetingUrl, setMeetingUrl, ready, book } = useTeacherBooking(selectedStudent);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (students.length > 0 && !selectedStudentId) {
-      setSelectedStudentId(students[0].uid || students[0].id || '');
-    }
-  }, [students, selectedStudentId]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -90,36 +73,11 @@ export const ScheduleLessonModal: React.FC<ScheduleLessonModalProps> = ({
 
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user?.uid || !selectedStudentId || !selectedDate || !selectedTime) return;
+    if (!ready || !selectedDate || !selectedTime) return;
 
     setIsSubmitting(true);
     try {
-      const selectedStudent = students.find(
-        (s) => (s.uid || s.id) === selectedStudentId
-      );
-      const studentName = getStudentDisplayName(selectedStudent);
-      const studentLanguage =
-        selectedStudent?.language || selectedStudent?.learningLanguage || 'English';
-
-      const teacherName =
-        userData?.firstName || userData?.lastName
-          ? `${userData?.firstName || ''} ${userData?.lastName || ''}`.trim()
-          : userData?.displayName || user?.displayName || 'Teacher';
-
-      const newLessonData = buildLesson({
-        bookedBy: 'teacher',
-        date: calendarSlot(currentMonth, selectedDate, selectedTime),
-        teacherId: user.uid,
-        teacherName,
-        studentId: selectedStudentId,
-        studentName,
-        courseType: `${studentLanguage} Lesson`,
-        goal: selectedStudent?.goal || studentLanguage || 'General',
-        meetingUrl,
-      });
-
-      const docRef = await addDoc(collection(db, 'lessons'), newLessonData);
-      addNewLesson({ id: docRef.id, ...newLessonData });
+      await book(calendarSlot(currentMonth, selectedDate, selectedTime));
       onClose();
     } catch (error) {
       console.error('Error scheduling lesson:', error);
@@ -147,25 +105,21 @@ export const ScheduleLessonModal: React.FC<ScheduleLessonModalProps> = ({
         <div className={css.fieldGroup}>
           <select
             className={css.selectInput}
-            value={selectedStudentId}
-            onChange={(e) => setSelectedStudentId(e.target.value)}
+            value={selectedStudent?.id || ''}
+            onChange={e => setStudentId(e.target.value)}
             required
           >
             {students.length === 0 ? (
               <option value="">No students assigned</option>
             ) : (
-              students.map((student) => {
-                const id = student.uid || student.id;
-                return (
-                  <option key={id} value={id}>
-                    {getStudentDisplayName(student)}
-                  </option>
-                );
-              })
+              students.map(student => (
+                <option key={student.id} value={student.id}>{student.fullName}</option>
+              ))
             )}
           </select>
         </div>
 
+        <LessonFields {...fields} />
         <div className={css.fieldGroup}>
           <input
             type="url"
@@ -230,7 +184,7 @@ export const ScheduleLessonModal: React.FC<ScheduleLessonModalProps> = ({
           <button
             type="submit"
             className={css.confirmBtn}
-            disabled={isSubmitting || students.length === 0}
+            disabled={isSubmitting || !ready}
           >
             {isSubmitting ? 'Saving...' : 'Confirm'}
           </button>

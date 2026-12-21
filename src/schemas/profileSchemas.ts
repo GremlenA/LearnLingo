@@ -54,7 +54,7 @@ export const baseProfileSchema = yup.object({
 // 2. Схема для ученика
 export const studentProfileSchema = baseProfileSchema.shape({
   language: yup.string().notRequired(),
-  currentLevel: yup.string().notRequired(),
+  level: yup.string().notRequired(),
   mainGoal: yup.string().notRequired(),
   topicsOfInterest: yup.array().of(yup.string()).default([]),
   learningGoal: yup.string().notRequired(),
@@ -63,7 +63,8 @@ export const studentProfileSchema = baseProfileSchema.shape({
 // 3. Схема для преподавателя
 export const teacherProfileSchema = baseProfileSchema.shape({
   language: yup.string().notRequired(),
-  specializationLevel: yup.string().notRequired(),
+  teachingTopics: yup.array().of(yup.string()).default([]),
+  level: yup.string().notRequired(),
   mainGoal: yup.string().notRequired(),
   hourlyRate: yup
     .number()

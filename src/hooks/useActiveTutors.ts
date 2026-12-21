@@ -1,3 +1,4 @@
+import { profileOptions } from '../constants/learningOptions';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   collection,
@@ -107,19 +108,10 @@ export const useActiveTutors = (): {
             l.status === 'pending'
         ).length;
 
-        const rawLanguages = teacherData.languages;
-        const languages: string[] =
-          Array.isArray(rawLanguages) && rawLanguages.length > 0
-            ? (rawLanguages as string[])
-            : typeof teacherData.language === 'string' && teacherData.language
-            ? [teacherData.language]
-            : ['English'];
-
-        const levels = teacherData.levels;
+        const { languages, levels } = profileOptions(teacherData);
         const specialization =
           (teacherData.specialization as string) ||
           (teacherData.lesson_info as string) ||
-          (teacherData.specializationLevel as string) ||
           (Array.isArray(levels) && levels.length > 0
             ? levels.slice(0, 2).join(' & ')
             : 'General & Conversational');

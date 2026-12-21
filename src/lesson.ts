@@ -39,7 +39,8 @@ type Booking = {
   teacherName: string;
   studentId: string;
   studentName: string;
-  courseType: string;
+  language: string;
+  topic: string;
   goal: string;
   meetingUrl: string;
 } & (
@@ -52,6 +53,7 @@ export function buildLesson({ date, ...details }: Booking) {
   const requested = details.bookedBy === 'student';
   return {
     ...details,
+    courseType: [details.language, details.topic || details.goal].filter(Boolean).join(' \u2022 ') || 'Language lesson',
     ...(date ? lessonSchedule(date) : { startTime: null, dateStr: 'Date not set' }),
     meetingUrl: details.meetingUrl.trim(),
     status: requested ? 'pending' : 'scheduled',

@@ -193,7 +193,7 @@ export const NextLessonCard: React.FC = () => {
   const studentName = nearestLesson.studentName || 'Student';
   const timeUntilText = formatTimeUntil(nearestLesson.startTime, duration, nowMs);
   const scheduleText = formatLessonSchedule(nearestLesson.startTime, duration, nearestLesson.dateStr);
-  const subtitle = nearestLesson.courseType || nearestLesson.subject || 'English Lesson';
+  const subtitle = nearestLesson.courseType || nearestLesson.subject || 'Language Lesson';
 
   return (
     <>

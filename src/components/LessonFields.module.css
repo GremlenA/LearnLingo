@@ -1,0 +1,25 @@
+.fields {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.fields label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font: 500 14px/1.4 Roboto, sans-serif;
+}
+
+.fields select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #12141726;
+  border-radius: 12px;
+  background: white;
+  color: #121417;
+  font: inherit;
+}
+
+.fields select:focus { outline: 2px solid #f4c550; }

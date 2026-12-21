@@ -1,171 +1,70 @@
-import { useState, useRef, useEffect } from "react";
-// ИСПРАВЛЕНИЕ 1: Импортируем onSnapshot и query, where для правильного запроса
+import { useState, useEffect } from 'react';
+import { LANGUAGES, LANGUAGE_LEVELS, LEARNING_GOALS, LESSON_TOPICS } from '../../constants/learningOptions';
+import { matchesLevel, toTeacher, type Teacher } from '../../teacher';
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "../../firebase/getFirestore";
 import css from "./Teachers.module.css";
 import { TeacherCard } from "../../components/TeacherCard/TeacherCard";
 
-const CustomSelect = ({ label, options, value, onChange }: any) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const selectRef = useRef<HTMLDivElement>(null);
+const filters = [
+  ['language', 'Language', LANGUAGES],
+  ['level', 'Level of knowledge', LANGUAGE_LEVELS],
+  ['price', 'Max price', ['10 $', '20 $', '30 $', '40 $']],
+  ['goal', 'Learning goal', LEARNING_GOALS],
+  ['topic', 'Lesson topic', LESSON_TOPICS],
+] as const;
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (selectRef.current && !selectRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const handleSelect = (option: string) => {
-    onChange(option);
-    setIsOpen(false);
-  };
-
-  return (
-    <div className={css.filterItem} ref={selectRef}>
-      <label className={css.label}>{label}</label>
-      
-      <button
-        type="button"
-        className={`${css.selectButton} ${isOpen ? css.selectButtonOpen : ""}`}
-        onClick={() => setIsOpen(!isOpen)}
-      >
-        {value === "" ? " " : value}
-      </button>
-
-      {isOpen && (
-        <ul className={css.dropdownList}>
-          {options.map((option: string) => (
-            <li
-              key={option}
-              className={`${css.option} ${value === option ? css.activeOption : ""}`}
-              onClick={() => handleSelect(option)}
-            >
-              {option}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-};
+const initial = { language: '', level: '', price: '', goal: '', topic: '' };
 
 export const TeachersPage = () => {
-  const [teachers, setTeachers] = useState<any[]>([]);
+  const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [visibleCount, setVisibleCount] = useState(10);
-  const [language, setLanguage] = useState("");
-  const [level, setLevel] = useState("");
-  const [price, setPrice] = useState("");
+  const [values, setValues] = useState(initial);
+  const { language, level, price, goal, topic } = values;
 
-  useEffect(() => {
+  function updateFilters(next: typeof initial) {
     setVisibleCount(10);
-  }, [language, level, price]);
+    setValues(next);
+  }
 
   useEffect(() => {
-    // ИСПРАВЛЕНИЕ 2: Запрашиваем из коллекции users, где role == teacher
-    const q = query(collection(db, "users"), where("role", "==", "teacher"));
-
-    // ИСПРАВЛЕНИЕ 3: Используем onSnapshot для обновлений в реальном времени
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      const teacherArray: any[] = [];
-
-      querySnapshot.forEach((doc) => {
-        const data = doc.data();
-        
-        // ИСПРАВЛЕНИЕ 4: Адаптируем ключи из формы настроек под формат карточки
-        teacherArray.push({ 
-          id: doc.id,
-          // Если данные пришли из старой коллекции, используем их, иначе берем новые из настроек
-          name: data.firstName || data.name || "Unknown",
-          surname: data.lastName || data.surname || "",
-          languages: data.language ? [data.language] : (data.languages || []), // Формируем массив
-          spokenLanguages: data.spokenLanguages || [], // Передаем новые языки
-          levels: data.specializationLevel ? [data.specializationLevel] : (data.levels || []),
-          price_per_hour: data.hourlyRate || data.price_per_hour || 0,
-          
-          // Стандартные/старые поля
-          avatar_url: data.photoURL || data.avatar_url || "",
-          rating: data.rating || 0,
-          lessons_done: data.lessons_done || 0,
-          reviews: data.reviews || [],
-          lesson_info: data.lesson_info || "Ready to help you achieve your goals!",
-          conditions: data.conditions || [],
-          experience: data.experience || "Experienced teacher.",
-          ...data 
-        });
-      });
-      setTeachers(teacherArray);
-    }, (error) => {
-      console.error("Ошибка загрузки:", error);
-    });
-
-    // Отписываемся при размонтировании
-    return () => unsubscribe();
+    const q = query(collection(db, 'users'), where('role', '==', 'teacher'));
+    return onSnapshot(q, snapshot => {
+      setTeachers(snapshot.docs.map(doc => toTeacher(doc.id, doc.data())));
+    }, error => console.error('Error loading teachers', error));
   }, []);
 
-  const filteredTeachers = teachers.filter((teacher) => {
-    const isLanguageMatch = language === "" ? true : 
-      (teacher.languages || []).some((lang: string) => 
-        lang.toLowerCase().includes(language.toLowerCase().trim())
-      );
-
-    const isLevelMatch = level === "" ? true : 
-      (teacher.levels || []).some((lvl: string) => {
-        const safeLvl = lvl.toLowerCase().replace('#', '').trim();
-        const safeFilter = level.toLowerCase().trim();
-        return safeLvl.includes(safeFilter) || safeFilter.includes(safeLvl);
-      });
-
-    const isPriceMatch = price === "" ? true : 
-      Number(teacher.price_per_hour) <= Number(price.replace(/\D/g, ''));
-
-    return isLanguageMatch && isLevelMatch && isPriceMatch;
-  });
+  const filteredTeachers = teachers.filter(teacher =>
+    (!language || teacher.languages.includes(language)) &&
+    (!level || teacher.levels.some(value => matchesLevel(value, level))) &&
+    (!price || teacher.price_per_hour <= parseInt(price, 10)) &&
+    (!goal || teacher.mainGoal === goal) &&
+    (!topic || teacher.teachingTopics.includes(topic))
+  );
 
   const paginatedTeachers = filteredTeachers.slice(0, visibleCount);
 
   return (
     <div className={css.pageContainer}>
-      
+
       <div className={css.filterGroup}>
-        <CustomSelect
-          label="Languages"
-          options={['French', 'English', 'Ukrainian', 'German', 'Polish']}
-          value={language}
-          onChange={setLanguage}
-        />
-
-        <CustomSelect
-          label="Level of knowledge"
-          options={['A1 Beginner', 'A2 Elementary', 'B1 Intermediate', 'B2 Upper-Intermediate', 'C1 Advanced', 'C2 Proficient']}
-          value={level}
-          onChange={setLevel}
-        />
-
-        <CustomSelect
-          label="Price"
-          options={['10 $', '20$', '30 $', '40$']}
-          value={price}
-          onChange={setPrice}
-        />
-
-        <button 
-          className={css.resetButton}
-          onClick={() => {
-            setLanguage("");
-            setLevel("");
-            setPrice("");
-          }}
-        >
+        {filters.map(([key, label, options]) => (
+          <label className={css.filterItem} key={key}>
+            <span className={css.label}>{label}</span>
+            <select className={css.selectButton} value={values[key]}
+              onChange={event => updateFilters({ ...values, [key]: event.target.value })}>
+              <option value="">All</option>
+              {options.map(option => <option key={option}>{option}</option>)}
+            </select>
+          </label>
+        ))}
+        <button className={css.resetButton} onClick={() => updateFilters(initial)}>
           Reset filters
         </button>
       </div>
 
       <div className={css.cardsList}>
-        
+
         {paginatedTeachers.length === 0 && (
           <p className={css.noResults}>
             No teachers found for your filters. Try changing the criteria.
@@ -173,16 +72,16 @@ export const TeachersPage = () => {
         )}
 
         {paginatedTeachers.map((teacher) => (
-          <TeacherCard 
-            key={teacher.id} 
-            {...teacher} 
+          <TeacherCard
+            key={teacher.id}
+            {...teacher}
             selectedLevel={level}
           />
         ))}
 
         {visibleCount < filteredTeachers.length && (
-          <button 
-            className={css.loadMoreBtn} 
+          <button
+            className={css.loadMoreBtn}
             onClick={() => setVisibleCount((prev) => prev + 10)}
           >
             Load more

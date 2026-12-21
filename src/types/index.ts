@@ -5,10 +5,12 @@ export interface StudentStats {
 }
 
 export interface StudentCardData {
-  id: string; 
+  id: string;
   fullName: string;
   avatarUrl: string | null;
   language: string;
+  mainGoal: string;
+  topicsOfInterest: string[];
   level: string;
   lessonsTogether: number;
 }

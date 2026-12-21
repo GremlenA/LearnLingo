@@ -1,11 +1,11 @@
-import { buildLesson, nextSlot } from '../../lesson';
+import { useTeacherBooking } from '../../hooks/useTeacherBooking';
+import { LessonFields } from '../LessonFields';
+import { nextSlot } from '../../lesson';
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { collection, writeBatch, doc, increment } from 'firebase/firestore';
-import { db } from '../../firebase/getFirestore'; 
-import { useAuthStore } from '../../store/authStore'; 
+import { useAuthStore } from '../../store/authStore';
 import type { StudentCardData } from '../../types';
-import css from './BookNextSlotModal.module.css'; 
+import css from './BookNextSlotModal.module.css';
 
 interface Props {
   student: StudentCardData;
@@ -13,16 +13,14 @@ interface Props {
 }
 
 export const BookNextSlotModal: React.FC<Props> = ({ student, closeModal }) => {
-  const { user, userData } = useAuthStore();
+  const { fields, meetingUrl, setMeetingUrl, ready, book } = useTeacherBooking(student);
   const [selectedDay, setSelectedDay] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
-  
-  const [meetingUrl, setMeetingUrl] = useState(userData?.defaultMeetingLink || '');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isTimeFocused, setIsTimeFocused] = useState(false);
 
-  const availability = userData?.availability || {};
+  const availability = useAuthStore(state => state.userData?.availability) || {};
   const hasAvailableSlots = Object.values(availability).some((times: any) => times.length > 0);
 
   useEffect(() => {
@@ -38,7 +36,7 @@ export const BookNextSlotModal: React.FC<Props> = ({ student, closeModal }) => {
       toast.error("Please select day and time");
       return;
     }
-    
+
     // Простая валидация ссылки (если она введена, она должна быть похожа на URL)
     if (meetingUrl.trim() && !/^https?:\/\//i.test(meetingUrl.trim())) {
       toast.error("Meeting link must start with http:// or https://");
@@ -47,29 +45,7 @@ export const BookNextSlotModal: React.FC<Props> = ({ student, closeModal }) => {
 
     setIsSubmitting(true);
     try {
-      if (!user?.uid) throw new Error("User not authenticated");
-
-      const lesson = buildLesson({
-        teacherId: user.uid,
-        teacherName: userData?.displayName || user.displayName || 'Teacher',
-        studentId: student.id,
-        studentName: student.fullName,
-        courseType: (student.language || 'English') + ' Lesson',
-        goal: student.language || 'General',
-        bookedBy: 'teacher',
-        date: nextSlot(selectedDay, selectedTime),
-        meetingUrl,
-      });
-      const batch = writeBatch(db);
-      batch.set(doc(collection(db, 'lessons')), lesson);
-
-      const relationshipRef = doc(db, 'teacher_students', `${user.uid}_${student.id}`);
-      batch.set(relationshipRef, {
-        lessonsTogether: increment(1),
-        lastLessonDate: new Date().toISOString(),
-      }, { merge: true });
-
-      await batch.commit();
+      await book(nextSlot(selectedDay, selectedTime));
       toast.success(`Lesson booked for ${student.fullName}!`);
       closeModal();
     } catch (error) {
@@ -83,16 +59,17 @@ export const BookNextSlotModal: React.FC<Props> = ({ student, closeModal }) => {
   return (
     <div className={css.backdrop} onClick={closeModal}>
       <div className={css.popUp} onClick={(e) => e.stopPropagation()}>
-        
+
         <h2 className={css.title}>Book lesson for {student.fullName}</h2>
 
         {!hasAvailableSlots ? (
           <p className={css.message}>You haven't set your availability in settings yet.</p>
         ) : (
           <>
-            <select 
+            <LessonFields {...fields} />
+            <select
               className={css.select}
-              value={selectedDay} 
+              value={selectedDay}
               onChange={(e) => {
                 setSelectedDay(e.target.value);
                 setSelectedTime('');
@@ -108,10 +85,10 @@ export const BookNextSlotModal: React.FC<Props> = ({ student, closeModal }) => {
               ))}
             </select>
 
-            <input 
+            <input
               type={selectedTime || isTimeFocused ? "time" : "text"}
               className={css.select}
-              value={selectedTime} 
+              value={selectedTime}
               onChange={(e) => setSelectedTime(e.target.value)}
               disabled={!selectedDay}
               onFocus={() => setIsTimeFocused(true)}
@@ -120,7 +97,7 @@ export const BookNextSlotModal: React.FC<Props> = ({ student, closeModal }) => {
             />
 
             {/* НОВОЕ: Поле для ввода ссылки */}
-            <input 
+            <input
               type="url"
               className={css.select}
               value={meetingUrl}
@@ -131,14 +108,14 @@ export const BookNextSlotModal: React.FC<Props> = ({ student, closeModal }) => {
           </>
         )}
 
-        <button 
-          className={css.btn} 
-          onClick={handleBook} 
-          disabled={isSubmitting || !hasAvailableSlots}
+        <button
+          className={css.btn}
+          onClick={handleBook}
+          disabled={isSubmitting || !hasAvailableSlots || !ready}
         >
           {isSubmitting ? 'Booking...' : 'Confirm booking'}
         </button>
-        
+
         <button className={css.cancelBtn} onClick={closeModal}>
           Cancel
         </button>

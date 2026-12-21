@@ -23,7 +23,7 @@ export const LessonCard: React.FC<LessonCardProps> = ({ lesson }) => {
   const {
     id,
     studentName = 'Student',
-    courseType = 'English Lesson',
+    courseType = 'Language Lesson',
     dateStr = 'Date not set',
     status = 'pending',
     goal = 'General',
@@ -105,7 +105,7 @@ export const LessonCard: React.FC<LessonCardProps> = ({ lesson }) => {
           <div className={`${css.statusBadge} ${getStatusBadgeClass()}`}>
             {getStatusText()}
           </div>
-          <span className={css.goalText}>Goal: {goal}</span>
+          <span className={css.goalText}>Goal: {goal || 'General'}</span>
         </div>
 
         <div className={css.actionsSection}>

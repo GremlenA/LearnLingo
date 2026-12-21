@@ -16,7 +16,7 @@ const getInitials = (name: string) => {
 
 export const StudentCard: React.FC<StudentCardProps> = ({ student }) => {
   const initials = getInitials(student.fullName);
-  
+
   // ДОБАВЛЯЕМ СТЕЙТ ДЛЯ МОДАЛКИ:
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
 
@@ -32,11 +32,11 @@ export const StudentCard: React.FC<StudentCardProps> = ({ student }) => {
             )}
             <span className={css.onlineDot}></span>
           </div>
-          
+
           <div className={css.info}>
             <h3 className={css.name}>{student.fullName}</h3>
             <p className={css.level}>
-              {student.language} • #{student.level}
+              {student.language || 'Language not set'} • #{student.level}
             </p>
           </div>
         </div>
@@ -48,23 +48,23 @@ export const StudentCard: React.FC<StudentCardProps> = ({ student }) => {
         </div>
 
         <div className={css.actionsRow}>
-          <button 
-            type="button" 
+          <button
+            type="button"
             className={css.btnBook}
             onClick={() => setIsBookingModalOpen(true)}
           >
             Book next slot
           </button>
-          
+
           <button type="button" className={css.btnMessage}>Message student</button>
         </div>
       </div>
 
       {/* РЕНДЕРИМ МОДАЛКУ ЕСЛИ СТЕЙТ TRUE: */}
       {isBookingModalOpen && (
-        <BookNextSlotModal 
-          student={student} 
-          closeModal={() => setIsBookingModalOpen(false)} 
+        <BookNextSlotModal
+          student={student}
+          closeModal={() => setIsBookingModalOpen(false)}
         />
       )}
     </>

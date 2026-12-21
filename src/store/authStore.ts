@@ -1,3 +1,4 @@
+import { profileOptions } from '../constants/learningOptions';
 import type { Review } from '../types';
 import { create } from 'zustand';
 import {
@@ -48,14 +49,16 @@ export interface UserData {
   stats: UserStats;
   hasCompletedOnboarding: boolean;
   language?: string;
-  currentLevel?: string;
-  specializationLevel?: string;
+  level?: string;
+  hourlyRate?: number | string;
+  mainGoal?: string;
+  teachingTopics?: string[];
   reviews?: Review[];
   nativeLanguage?: string;
   country?: string;
   age?: string | number;
   gender?: 'Male' | 'Female' | 'Other' | string;
-  learningGoals?: string;
+  learningGoal?: string;
   topicsOfInterest?: string[];
   shortBio?: string;
   contactMethod?: 'Phone' | 'Telegram' | 'WhatsApp';
@@ -63,10 +66,7 @@ export interface UserData {
   [key: string]: unknown;
 }
 
-export interface RegisterExtraData extends Partial<UserData> {
-  level?: string;
-  price?: number | string;
-}
+type RegisterExtraData = Partial<UserData>;
 
 interface AuthState {
   user: User | null;
@@ -78,7 +78,7 @@ interface AuthState {
   loginWithSocial: (provider: 'Google' | 'Facebook') => Promise<boolean>;
   finishSocialSignup: (role: UserData['role']) => Promise<void>;
   cancelSocialSignup: () => Promise<void>;
-  updateUserData: (newData: Partial<UserData>) => void;
+  savePreferences: (newData: Partial<UserData>) => Promise<void>;
   registerWithEmail: (
     email: string,
     pass: string,
@@ -139,9 +139,9 @@ const teacherCard = (
   return {
     name: extraData.firstName || name.split(' ')[0] || 'Teacher',
     surname: extraData.lastName || name.split(' ').slice(1).join(' ') || '',
-    languages: extraData.language ? [extraData.language] : ['English'],
-    levels: extraData.level ? [extraData.level] : ['B2 Upper-Intermediate'],
-    price_per_hour: Number(extraData.price) || 0,
+    languages: extraData.language ? [extraData.language] : [],
+    levels: extraData.level ? [extraData.level] : [],
+    price_per_hour: Number(extraData.hourlyRate) || 0,
     avatar_url: photoURL || fallbackAvatar,
     rating: 0,
     reviews: [],
@@ -155,7 +155,16 @@ const teacherCard = (
 const emptySession = { user: null, userRole: null, userData: null, pendingUser: null };
 const profileSession = (user: User, data: UserData) => {
   if (data.role !== 'teacher' && data.role !== 'student') throw new Error('Missing profile role');
-  return { user, userRole: data.role, userData: data, pendingUser: null };
+  const options = profileOptions(data);
+  const userData = {
+    ...data,
+    language: options.languages[0] || '',
+    level: options.levels[0] || '',
+    hourlyRate: options.hourlyRate || '',
+    teachingTopics: options.teachingTopics,
+    learningGoal: data.learningGoal || String(data.learningGoals || ''),
+  };
+  return { user, userRole: data.role, userData, pendingUser: null };
 };
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -163,10 +172,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isLoading: true,
   socialBusy: false,
 
-  updateUserData: (newData) =>
-    set((state) => ({
-      userData: state.userData ? { ...state.userData, ...newData } : null,
-    })),
+  savePreferences: async (newData) => {
+    const { user, userData } = get();
+    if (!user || !userData) throw new Error('Profile not loaded');
+    const legacyLevel = userData.role === 'teacher' ? 'specializationLevel' : 'currentLevel';
+    const changes = { ...newData };
+    if (legacyLevel in userData && newData.level !== undefined) {
+      changes[legacyLevel] = newData.level;
+    }
+    await updateDoc(doc(db, 'users', user.uid), changes);
+    if (get().user?.uid === user.uid) {
+      set(state => ({ userData: state.userData ? { ...state.userData, ...changes } : null }));
+    }
+  },
 
   checkUserRole: async (uid: string) => {
     try {

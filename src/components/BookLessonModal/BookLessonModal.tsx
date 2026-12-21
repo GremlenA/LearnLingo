@@ -1,11 +1,14 @@
-import { buildLesson, nextSlot } from '../../lesson';
+import { saveLesson } from '../../api/saveLesson';
+import { lessonOptions } from '../../constants/learningOptions';
+import { LessonFields } from '../LessonFields';
+import { nextSlot } from '../../lesson';
 import React, { useEffect, useState } from 'react';
 import { useForm, type SubmitHandler } from "react-hook-form";
 import toast from 'react-hot-toast';
 import css from './BookLessonModal.module.css';
 import closeImg from "../../assets/images/close.svg";
 import { useAuthStore } from '../../store/authStore';
-import { doc, getDoc, writeBatch, increment, collection } from 'firebase/firestore';
+import { doc, getDoc, type DocumentData } from 'firebase/firestore';
 import { db } from '../../firebase/getFirestore';
 
 interface BookLessonProps {
@@ -16,7 +19,6 @@ interface BookLessonProps {
 }
 
 interface IForm {
-  reason: string;
   fullName: string;
   email: string;
   phone: string;
@@ -28,15 +30,18 @@ export const BookLessonModal: React.FC<BookLessonProps> = ({
   teacherName,
   teacherAvatarUrl
 }) => {
-  const [selectedReason, setSelectedReason] = useState<string>('Career and business');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
+
   // Состояния для расписания
-  const [availability, setAvailability] = useState<any>(null);
+  const [teacher, setTeacher] = useState<DocumentData>();
+  const availability = teacher?.availability;
   const [selectedDay, setSelectedDay] = useState<string>('');
   const [selectedTime, setSelectedTime] = useState<string>('');
 
-  const { user, userRole } = useAuthStore();
+  const { user, userRole, userData } = useAuthStore();
+  const options = lessonOptions(teacher, userData);
+  const [override, setSelection] = useState<typeof options.defaults>();
+  const selection = override || options.defaults;
 
   // Проверка роли и загрузка расписания преподавателя
   useEffect(() => {
@@ -57,12 +62,12 @@ export const BookLessonModal: React.FC<BookLessonProps> = ({
       try {
         const teacherRef = doc(db, 'users', teacherId);
         const teacherSnap = await getDoc(teacherRef);
-        if (teacherSnap.exists()) {
-          const data = teacherSnap.data();
-          setAvailability(data.availability || null);
-        }
+        if (!teacherSnap.exists()) throw new Error('Teacher not found');
+        setTeacher(teacherSnap.data());
       } catch (error) {
         console.error("Error fetching availability:", error);
+        toast.error("Could not load teacher details.");
+        closeModal();
       }
     };
 
@@ -84,6 +89,7 @@ export const BookLessonModal: React.FC<BookLessonProps> = ({
 
   const onSubmit: SubmitHandler<IForm> = async (data) => {
     // Валидация выбора времени, если расписание существует
+    if (!teacher || !selection.language) return;
     if (hasAvailableSlots && (!selectedDay || !selectedTime)) {
       toast.error("Please select a date and time for your lesson.");
       return;
@@ -94,36 +100,17 @@ export const BookLessonModal: React.FC<BookLessonProps> = ({
     try {
       if (!user?.uid) throw new Error("User not found");
 
-      const lesson = buildLesson({
+      await saveLesson({
         teacherId, teacherName, teacherAvatarUrl,
         studentId: user.uid,
         studentName: data.fullName,
         studentEmail: data.email,
         studentPhone: data.phone,
-        courseType: `English \u2022 ${selectedReason}`,
-        goal: selectedReason,
+        ...selection,
         bookedBy: 'student',
         date: hasAvailableSlots ? nextSlot(selectedDay, selectedTime) : null,
         meetingUrl: '',
       });
-      const batch = writeBatch(db);
-      batch.set(doc(collection(db, 'lessons')), lesson);
-
-      const relationshipId = `${teacherId}_${user.uid}`;
-      const relationshipRef = doc(db, 'teacher_students', relationshipId);
-      
-      batch.set(relationshipRef, {
-        teacherId: teacherId,
-        studentId: user.uid,
-        lessonsTogether: increment(1),
-        lastLessonDate: new Date().toISOString(),
-        
-        // НОВОЕ: Сохраняем имя и причину из формы как запасной вариант (fallback)
-        cachedName: data.fullName,
-        cachedReason: selectedReason
-      }, { merge: true }); 
-
-      await batch.commit();
       toast.success('Lesson booked successfully!');
       closeModal();
     } catch (error) {
@@ -133,14 +120,6 @@ export const BookLessonModal: React.FC<BookLessonProps> = ({
       setIsSubmitting(false);
     }
   };
-
-  const reasons = [
-    "Career and business",
-    "Lesson for kids",
-    "Living abroad",
-    "Exams and coursework",
-    "Culture, travel or hobby"
-  ];
 
   return (
     <div className={css.backdrop} onClick={closeModal}>
@@ -162,33 +141,17 @@ export const BookLessonModal: React.FC<BookLessonProps> = ({
           </div>
         </div>
 
-        <h3 className={css.reasonTitle}>What is your main reason for learning?</h3>
-        <div className={css.reasonsList}>
-          {reasons.map((reason) => (
-            <label key={reason} className={css.radioLabel}>
-              <input
-                type="radio"
-                value={reason}
-                checked={selectedReason === reason}
-                onChange={() => setSelectedReason(reason)}
-                className={css.radioInput}
-              />
-              <span className={css.customRadio}></span>
-              {reason}
-            </label>
-          ))}
-        </div>
+        {teacher ? <LessonFields options={options} value={selection} onChange={setSelection} /> : <p>Loading teacher details...</p>}
 
-        {/* Выбор времени урока */}
         {hasAvailableSlots && (
           <>
             <h3 className={css.reasonTitle} style={{ marginTop: '20px' }}>Select date and time</h3>
             <div style={{ display: 'flex', gap: '16px', marginBottom: '20px' }}>
-              
+
               {/* Селект Дня */}
-              <select 
-                className={css.inputField} 
-                value={selectedDay} 
+              <select
+                className={css.inputField}
+                value={selectedDay}
                 onChange={(e) => {
                   setSelectedDay(e.target.value);
                   setSelectedTime(''); // Сбрасываем время при смене дня
@@ -205,9 +168,9 @@ export const BookLessonModal: React.FC<BookLessonProps> = ({
               </select>
 
               {/* Селект Времени */}
-              <select 
-                className={css.inputField} 
-                value={selectedTime} 
+              <select
+                className={css.inputField}
+                value={selectedTime}
                 onChange={(e) => setSelectedTime(e.target.value)}
                 disabled={!selectedDay}
               >
@@ -270,7 +233,7 @@ export const BookLessonModal: React.FC<BookLessonProps> = ({
           <button
             type="submit"
             className={css.submitBtn}
-            disabled={isSubmitting}
+            disabled={isSubmitting || !teacher || !selection.language}
           >
             {isSubmitting ? 'Booking...' : 'Book'}
           </button>

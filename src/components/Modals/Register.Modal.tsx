@@ -1,8 +1,9 @@
+import { LANGUAGES, LANGUAGE_LEVELS } from '../../constants/learningOptions';
 import React, { useEffect, useState } from 'react';
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import css from './Register.module.css';
-import { registerSchema } from "../../schemas/authSchemas"; 
+import { registerSchema } from "../../schemas/authSchemas";
 import { toast } from "react-hot-toast";
 
 import { useAuthStore } from '../../store/authStore';
@@ -19,12 +20,12 @@ interface IForm {
   lastName: string;
   language?: string;
   level?: string;
-  price?: number;
+  hourlyRate?: number;
 }
 
 export const Register: React.FC<RegisterProps> = ({ closeModal }) => {
   const [selectedRole, setSelectedRole] = useState<'student' | 'teacher'>('student');
-  
+
   const { registerWithEmail } = useAuthStore();
 
   useEffect(() => {
@@ -33,9 +34,9 @@ export const Register: React.FC<RegisterProps> = ({ closeModal }) => {
         closeModal();
       }
     };
-    
+
     window.addEventListener('keydown', handleKeyDown);
-    
+
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
@@ -50,27 +51,28 @@ export const Register: React.FC<RegisterProps> = ({ closeModal }) => {
     button.style.setProperty('--y', `${y}px`);
   };
 
-  const { 
-    register, 
-    handleSubmit, 
-    formState: { errors } 
+  const {
+    register,
+    handleSubmit,
+    formState: { errors }
   } = useForm<IForm>({
     mode: "onChange",
-    resolver: yupResolver(registerSchema) as any 
+    defaultValues: { language: LANGUAGES[0], level: LANGUAGE_LEVELS[3] },
+    resolver: yupResolver(registerSchema) as any
   });
 
   const onSubmit: SubmitHandler<IForm> = async (data) => {
     try {
       const fullName = `${data.firstName} ${data.lastName}`.trim();
 
-      const extraData = selectedRole === 'teacher' 
-        ? { 
+      const extraData = selectedRole === 'teacher'
+        ? {
             firstName: data.firstName,
             lastName: data.lastName,
-            language: data.language || 'English', 
-            level: data.level || 'B2 Upper-Intermediate',
-            price: data.price || 0
-          } 
+            language: data.language || LANGUAGES[0],
+            level: data.level || LANGUAGE_LEVELS[3],
+            hourlyRate: data.hourlyRate || 0
+          }
         : {
             firstName: data.firstName,
             lastName: data.lastName,
@@ -107,7 +109,7 @@ export const Register: React.FC<RegisterProps> = ({ closeModal }) => {
   return (
     <div className={css.backdrop} onClick={closeModal}>
       <div className={css.popUp} onClick={(e) => e.stopPropagation()}>
-        
+
         <button type="button" className={css.closeButton} onClick={closeModal}>
             <img src={closeImg} alt="Close" />
         </button>
@@ -119,121 +121,112 @@ export const Register: React.FC<RegisterProps> = ({ closeModal }) => {
 
         <div className={css.roleSelector}>
           <label className={`${css.roleLabel} ${selectedRole === 'student' ? css.activeRole : ''}`}>
-            <input 
-              type="radio" 
-              name="role" 
-              value="student" 
+            <input
+              type="radio"
+              name="role"
+              value="student"
               className={css.hiddenRadio}
-              checked={selectedRole === 'student'} 
-              onChange={() => setSelectedRole('student')} 
+              checked={selectedRole === 'student'}
+              onChange={() => setSelectedRole('student')}
             />
             I am a Student
           </label>
-          
+
           <label className={`${css.roleLabel} ${selectedRole === 'teacher' ? css.activeRole : ''}`}>
-            <input 
-              type="radio" 
-              name="role" 
-              value="teacher" 
+            <input
+              type="radio"
+              name="role"
+              value="teacher"
               className={css.hiddenRadio}
-              checked={selectedRole === 'teacher'} 
-              onChange={() => setSelectedRole('teacher')} 
+              checked={selectedRole === 'teacher'}
+              onChange={() => setSelectedRole('teacher')}
             />
             I am a Teacher
           </label>
         </div>
 
         <form className={css.inputs} onSubmit={handleSubmit(onSubmit)}>
-          
+
           <div style={{ display: 'flex', gap: '16px', width: '100%' }}>
             <div style={{ flex: 1 }}>
-              <input 
+              <input
                 className={css.inputField}
-                type="text" 
-                placeholder="First Name" 
-                {...register('firstName')} 
+                type="text"
+                placeholder="First Name"
+                {...register('firstName')}
                 style={{ width: '100%' }}
               />
               {errors.firstName && <p className={css.errorText}>{errors.firstName.message}</p>}
             </div>
-            
+
             <div style={{ flex: 1 }}>
-              <input 
+              <input
                 className={css.inputField}
-                type="text" 
-                placeholder="Last Name" 
-                {...register('lastName')} 
+                type="text"
+                placeholder="Last Name"
+                {...register('lastName')}
                 style={{ width: '100%' }}
               />
               {errors.lastName && <p className={css.errorText}>{errors.lastName.message}</p>}
             </div>
           </div>
-          
-          <input 
+
+          <input
             className={css.inputField}
-            type="email" 
-            placeholder="Email" 
-            {...register('email')} 
+            type="email"
+            placeholder="Email"
+            {...register('email')}
           />
           {errors.email && <p className={css.errorText}>{errors.email.message}</p>}
 
-          <input 
-            className={css.inputField} 
+          <input
+            className={css.inputField}
             type="password"
-            placeholder="Password" 
-            {...register('password')} 
+            placeholder="Password"
+            {...register('password')}
           />
           {errors.password && <p className={css.errorText}>{errors.password.message}</p>}
-          
+
           <div className={`${css.teacherFieldsWrapper} ${selectedRole === 'teacher' ? css.expanded : ''}`}>
             <div className={css.teacherFieldsInner}>
               <div className={css.teacherFieldsContainer}>
                 <h3 className={css.teacherFieldsTitle}>Teacher Details</h3>
                 <div className={css.teacherInputsRow}>
-                  
+
                   {/* ВЫПАДАЮЩИЙ СПИСОК: Language */}
-                  <select 
+                  <select
                     className={`${css.inputField} ${css.halfWidth}`}
-                    {...register('language')} 
+                    {...register('language')}
                   >
-                    <option value="" disabled selected>Language</option>
-                    <option value="English">English</option>
-                    <option value="Spanish">Spanish</option>
-                    <option value="French">French</option>
-                    <option value="German">German</option>
-                    <option value="Ukrainian">Ukrainian</option>
+                    <option value="" disabled>Language</option>
+                    {LANGUAGES.map(lang => <option key={lang}>{lang}</option>)}
                   </select>
 
-                  <input 
+                  <input
                     className={`${css.inputField} ${css.halfWidth}`}
-                    type="number" 
-                    placeholder="Price/hr ($)" 
-                    {...register('price')} 
+                    type="number"
+                    placeholder="Price/hr ($)"
+                    {...register('hourlyRate')}
                   />
                 </div>
-                
+
                 {/* ВЫПАДАЮЩИЙ СПИСОК: Level */}
-                <select 
+                <select
                   className={css.inputField}
-                  {...register('level')} 
+                  {...register('level')}
                 >
-                  <option value="" disabled selected>Select Level</option>
-                  <option value="A1 Beginner">A1 Beginner</option>
-                  <option value="A2 Elementary">A2 Elementary</option>
-                  <option value="B1 Intermediate">B1 Intermediate</option>
-                  <option value="B2 Upper-Intermediate">B2 Upper-Intermediate</option>
-                  <option value="C1 Advanced">C1 Advanced</option>
-                  <option value="C2 Proficient">C2 Proficient</option>
+                  <option value="" disabled>Select Level</option>
+                  {LANGUAGE_LEVELS.map(level => <option key={level}>{level}</option>)}
                 </select>
 
               </div>
             </div>
           </div>
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             className={css.buttonRegister}
-            onMouseMove={handleMouseMove} 
+            onMouseMove={handleMouseMove}
           >
             <span className={css.buttonText}>Sign Up</span>
           </button>

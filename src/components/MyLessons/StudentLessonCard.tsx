@@ -127,7 +127,7 @@ export const StudentLessonCard: React.FC<StudentLessonCardProps> = ({
           <div className={`${css.statusBadge} ${getStatusBadgeClass()}`}>
             {getStatusText()}
           </div>
-          <span className={css.goalText}>Goal: {goal}</span>
+          <span className={css.goalText}>Goal: {goal || 'General'}</span>
         </div>
 
         <div className={css.actionsSection}>

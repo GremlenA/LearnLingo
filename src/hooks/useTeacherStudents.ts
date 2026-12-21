@@ -1,12 +1,15 @@
+import { profileOptions } from '../constants/learningOptions';
 import { useState, useEffect } from 'react';
 import { collection, query, where, getDocs, onSnapshot, documentId } from 'firebase/firestore';
 import { db } from '../firebase/getFirestore';
-import type { StudentStats, StudentCardData } from '../types/index'; 
+import type { StudentStats, StudentCardData } from '../types/index';
 
 // Расширяем локальный тип для статистики, чтобы принять кэшированные данные
 interface LocalStats extends StudentStats {
   cachedName?: string;
   cachedReason?: string;
+  cachedLanguage?: string;
+  cachedTopic?: string;
 }
 
 export const useTeacherStudents = (teacherId: string | undefined) => {
@@ -45,13 +48,15 @@ export const useTeacherStudents = (teacherId: string | undefined) => {
             lastLessonDate: data.lastLessonDate || null,
             // Достаем кэшированные данные из модалки бронирования
             cachedName: data.cachedName,
+            cachedLanguage: data.cachedLanguage,
+            cachedTopic: data.cachedTopic,
             cachedReason: data.cachedReason
           });
           studentIds.push(data.studentId);
         });
 
         const usersRef = collection(db, 'users');
-        const profilesMap = new Map<string, any>(); 
+        const profilesMap = new Map<string, any>();
 
         const chunkArray = (arr: string[], size: number) =>
           Array.from({ length: Math.ceil(arr.length / size) }, (_, i) =>
@@ -63,7 +68,7 @@ export const useTeacherStudents = (teacherId: string | undefined) => {
         for (const chunk of idChunks) {
           const userQuery = query(usersRef, where(documentId(), 'in', chunk));
           const userSnapshot = await getDocs(userQuery);
-          
+
           userSnapshot.forEach((userDoc) => {
             profilesMap.set(userDoc.id, userDoc.data());
           });
@@ -79,15 +84,16 @@ export const useTeacherStudents = (teacherId: string | undefined) => {
           // ЛОГИКА ИМЕНИ: Профиль -> Форма бронирования -> Дефолт
           const fullName = profileName || stats.cachedName || profile?.displayName || 'Unknown Student';
 
+          const options = profileOptions(profile || {});
           return {
             id: stats.studentId,
             fullName: fullName,
             avatarUrl: profile?.photoURL || null,
-            
-            // ЛОГИКА ОПИСАНИЯ: Если в профиле нет языка, показываем цель (Reason) из формы
-            language: profile?.language || stats.cachedReason || 'Goal not set',
-            level: profile?.currentLevel || 'New Student',
-            
+            language: options.languages[0] || stats.cachedLanguage || '',
+            level: options.levels[0] || 'New Student',
+            mainGoal: options.mainGoal || stats.cachedReason || '',
+            topicsOfInterest: profile?.topicsOfInterest?.length ? profile.topicsOfInterest
+              : stats.cachedTopic ? [stats.cachedTopic] : [],
             lessonsTogether: stats.lessonsTogether,
           };
         });

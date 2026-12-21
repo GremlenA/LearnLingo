@@ -1,38 +1,17 @@
+import { matchesLevel, type Teacher } from '../../teacher';
 import { useState } from "react";
 import css from "./TeacherCard.module.css";
 import { BookLessonModal } from '../BookLessonModal/BookLessonModal';
 import { useAuthStore } from '../../store/authStore';
 import { toast } from "react-hot-toast";
 
-export interface Review {
-  reviewer_name: string;
-  reviewer_rating: number;
-  comment: string;
-}
-
-export interface TeacherProps {
-  name: string;
-  surname: string;
-  languages: string[];
-  spokenLanguages?: string[]; // НОВОЕ: Массив дополнительных языков
-  levels: string[];
-  rating: number;
-  reviews: Review[];
-  price_per_hour: number;
-  lessons_done: number;
-  avatar_url: string;
-  lesson_info: string;
-  conditions: string[];
-  experience: string;
-  selectedLevel?: string;
-  id: string;
-}
-
 export const TeacherCard = ({
   name,
   surname,
   languages,
   spokenLanguages,
+  teachingTopics,
+  mainGoal,
   levels,
   selectedLevel,
   rating,
@@ -43,17 +22,17 @@ export const TeacherCard = ({
   conditions,
   experience,
   id,
-}: TeacherProps) => {
+}: Teacher & { selectedLevel?: string }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const fullName = `${name} ${surname}`;
-  
+
   // 1. Достаем нужные данные из стора
   const { user, addToFavorites, removeFromFavorites, checkIfFavorite } = useAuthStore();
 
   // 2. Проверяем, в избранном ли этот преподаватель (будет автоматически перерисовываться при изменении стейта)
   const isFavorite = checkIfFavorite(id);
-  
+
   // 3. Асинхронная функция для обработки клика и записи в базу данных
   const handleFavoriteClick = async () => {
     if (!user) {
@@ -140,6 +119,10 @@ export const TeacherCard = ({
           </p>
 
           {/* НОВОЕ: Выводим дополнительные языки, если они есть */}
+          {mainGoal && <p className={css.detailsText}><span className={css.label}>Goal: </span>{mainGoal}</p>}
+          {teachingTopics.length > 0 && (
+            <p className={css.detailsText}><span className={css.label}>Topics: </span>{teachingTopics.join(', ')}</p>
+          )}
           {spokenLanguages && spokenLanguages.length > 0 && (
             <p className={css.detailsText}>
               <span className={css.label}>Also speaks: </span>
@@ -174,11 +157,7 @@ export const TeacherCard = ({
 
         <ul className={css.levelsList}>
           {levels.map((lvl, index) => {
-            const isActive = selectedLevel && (
-              lvl.toLowerCase().replace('#', '').trim().includes(selectedLevel.toLowerCase().trim()) ||
-              selectedLevel.toLowerCase().trim().includes(lvl.toLowerCase().replace('#', '').trim())
-            );
-
+            const isActive = selectedLevel && matchesLevel(lvl, selectedLevel);
             return (
               <li
                 key={index}

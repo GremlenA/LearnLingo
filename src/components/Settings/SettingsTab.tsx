@@ -1,8 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { doc, updateDoc } from "firebase/firestore";
-import { db } from "../../firebase/getFirestore";
 import { useAuthStore } from "../../store/authStore";
 import {
   teacherProfileSchema,
@@ -30,7 +28,7 @@ const CONTACT_METHODS = [
 ];
 
 export const SettingsTab = () => {
-  const { userRole, user, userData, updateUserData } = useAuthStore();
+  const { userRole, user, userData, savePreferences } = useAuthStore();
   const [isSaving, setIsSaving] = useState(false);
 
   const currentSchema =
@@ -48,8 +46,8 @@ export const SettingsTab = () => {
       email: userData?.email || user?.email || "",
       phone: userData?.phone || "",
       language: userData?.language || "",
-      specializationLevel: userData?.specializationLevel || "",
-      currentLevel: userData?.currentLevel || "",
+      level: userData?.level || "",
+      teachingTopics: userData?.teachingTopics || [],
       mainGoal: userData?.mainGoal || "",
       topicsOfInterest: Array.isArray(userData?.topicsOfInterest)
         ? userData.topicsOfInterest
@@ -93,9 +91,7 @@ export const SettingsTab = () => {
         nativeLanguage: data.nativeLanguage || "",
       };
 
-      const userDocRef = doc(db, "users", user.uid);
-      await updateDoc(userDocRef, cleanedData);
-      updateUserData(cleanedData);
+      await savePreferences(cleanedData);
       alert("Profile successfully updated!");
     } catch (error) {
       console.error("Error updating profile:", error);
