@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../../../firebase/getFirestore'; 
@@ -6,7 +6,7 @@ import { useAuthStore } from '../../../store/authStore';
 import css from './OnboardingWizard.module.css';
 
 export const OnboardingWizard = () => {
-  const { user, userData, userRole, updateUserData } = useAuthStore();
+  const { user, userRole, updateUserData } = useAuthStore();
   const [step, setStep] = useState(1);
   const [isSaving, setIsSaving] = useState(false);
 

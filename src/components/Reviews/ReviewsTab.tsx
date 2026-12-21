@@ -1,10 +1,11 @@
 import React from 'react';
 import { RatingStats } from './RatingStats';
-import { ReviewCard, type ReviewProps } from './ReviewCard';
+import type { Review } from '../../types';
+import { ReviewCard } from './ReviewCard';
 import css from './ReviewsTab.module.css';
 
 interface ReviewsTabProps {
-  reviews: (ReviewProps & { id: string })[];
+  reviews: Review[];
 }
 
 export const ReviewsTab: React.FC<ReviewsTabProps> = ({ reviews }) => {

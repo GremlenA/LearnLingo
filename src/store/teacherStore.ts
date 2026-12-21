@@ -1,3 +1,4 @@
+import { lessonSchedule, readLesson } from '../lesson';
 import { create } from 'zustand';
 import {
   collection,
@@ -27,7 +28,7 @@ export interface Lesson {
   courseType?: string;
   subject?: string;
   lessonType?: string;
-  startTime?: string;
+  startTime?: string | null;
   dateStr?: string;
   time?: string;
   durationMinutes?: number;
@@ -62,8 +63,7 @@ interface TeacherState {
   addNewLesson: (lesson: Lesson) => void;
   rescheduleLesson: (
     lessonId: string,
-    newStartTime: string,
-    newDateStr: string
+    date: Date
   ) => Promise<void>;
 }
 
@@ -84,7 +84,7 @@ export const useTeacherStore = create<TeacherState>((set) => ({
       const lessons: Lesson[] = lessonsSnapshot.docs.map((docSnap) => {
         const data = docSnap.data();
         return {
-          ...data,
+          ...readLesson(data),
           id: docSnap.id,
           status: (data.status as LessonStatus | string) || 'pending',
         } as Lesson;
@@ -146,26 +146,17 @@ export const useTeacherStore = create<TeacherState>((set) => ({
 
   rescheduleLesson: async (
     lessonId: string,
-    newStartTime: string,
-    newDateStr: string
+    date: Date
   ) => {
     try {
       const lessonRef = doc(db, 'lessons', lessonId);
-      await updateDoc(lessonRef, {
-        startTime: newStartTime,
-        dateStr: newDateStr,
-        status: 'confirmed',
-      });
+      const changes = { ...lessonSchedule(date), status: 'confirmed' };
+      await updateDoc(lessonRef, changes);
 
       set((state) => ({
         upcomingLessons: state.upcomingLessons.map((lesson) =>
           lesson.id === lessonId
-            ? {
-                ...lesson,
-                startTime: newStartTime,
-                dateStr: newDateStr,
-                status: 'confirmed',
-              }
+            ? { ...lesson, ...changes }
             : lesson
         ),
       }));

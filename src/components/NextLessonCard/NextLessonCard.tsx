@@ -15,7 +15,7 @@ const getInitials = (name: string) => {
   return name.substring(0, 2).toUpperCase();
 };
 
-const formatTimeUntil = (startTimeIso?: string, durationMinutes = 60, nowMs = Date.now()) => {
+const formatTimeUntil = (startTimeIso?: string | null, durationMinutes = 60, nowMs = Date.now()) => {
   if (!startTimeIso) return 'Upcoming';
   const startMs = new Date(startTimeIso).getTime();
   if (isNaN(startMs)) return 'Upcoming';
@@ -45,7 +45,7 @@ const formatTimeUntil = (startTimeIso?: string, durationMinutes = 60, nowMs = Da
   return days === 1 ? 'Starts tomorrow' : `Starts in ${days} days`;
 };
 
-const formatLessonSchedule = (startTimeIso?: string, durationMinutes = 60, fallbackDateStr?: string) => {
+const formatLessonSchedule = (startTimeIso?: string | null, durationMinutes = 60, fallbackDateStr?: string) => {
   if (!startTimeIso) return fallbackDateStr || 'Date not set';
   const start = new Date(startTimeIso);
   if (isNaN(start.getTime())) return fallbackDateStr || 'Date not set';

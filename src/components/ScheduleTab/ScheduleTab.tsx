@@ -104,7 +104,7 @@ export const ScheduleTab = () => {
   const totalReviews = reviews.length;
   const averageRatingRaw =
     totalReviews > 0
-      ? reviews.reduce((sum: number, review: any) => sum + review.rating, 0) / totalReviews
+      ? reviews.reduce((sum, review) => sum + review.rating, 0) / totalReviews
       : 0;
   const averageRating = Number(averageRatingRaw.toFixed(1));
 

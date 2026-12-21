@@ -1,3 +1,4 @@
+import { readLesson } from '../../lesson';
 import { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -51,7 +52,7 @@ export const MyLessonsTab = () => {
       async (snapshot) => {
         const loadedLessons = snapshot.docs.map((lessonDoc) => ({
           id: lessonDoc.id,
-          ...lessonDoc.data(),
+          ...readLesson(lessonDoc.data()),
         }));
 
         setLessons(loadedLessons);

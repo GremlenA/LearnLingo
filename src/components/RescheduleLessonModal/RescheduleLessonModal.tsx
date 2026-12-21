@@ -1,3 +1,4 @@
+import { calendarSlot } from '../../lesson';
 import React, { useState, useEffect } from 'react';
 import { useTeacherStore } from '../../store/teacherStore';
 import closeImg from '../../assets/images/close.svg';
@@ -41,7 +42,6 @@ export const RescheduleLessonModal: React.FC<RescheduleLessonModalProps> = ({
   }, [onClose]);
 
   const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const weekDaysShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   const daysInMonth = new Date(
     currentMonth.getFullYear(),
@@ -83,22 +83,8 @@ export const RescheduleLessonModal: React.FC<RescheduleLessonModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      const [hours, minutes] = selectedTime.split(':').map(Number);
-      const updatedDate = new Date(
-        currentMonth.getFullYear(),
-        currentMonth.getMonth(),
-        selectedDate,
-        hours,
-        minutes,
-        0,
-        0
-      );
-
-      const dayOfWeek = weekDaysShort[updatedDate.getDay()];
-      const monthStr = updatedDate.toLocaleDateString('en-US', { month: 'short' });
-      const formattedDateStr = `${dayOfWeek}, ${monthStr} ${selectedDate} • ${selectedTime}`;
-
-      await rescheduleLesson(lesson.id, updatedDate.toISOString(), formattedDateStr);
+      const date = calendarSlot(currentMonth, selectedDate, selectedTime);
+      await rescheduleLesson(lesson.id, date);
       onClose();
     } catch {
       alert('Failed to reschedule the lesson. Please try again.');

@@ -1,6 +1,7 @@
+import { buildLesson, nextSlot } from '../../lesson';
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { collection, addDoc, doc, setDoc, increment } from 'firebase/firestore';
+import { collection, writeBatch, doc, increment } from 'firebase/firestore';
 import { db } from '../../firebase/getFirestore'; 
 import { useAuthStore } from '../../store/authStore'; 
 import type { StudentCardData } from '../../types';
@@ -16,10 +17,8 @@ export const BookNextSlotModal: React.FC<Props> = ({ student, closeModal }) => {
   const [selectedDay, setSelectedDay] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
   
-  // НОВОЕ: Стейт для ссылки на урок. 
-  // Если у юзера в профиле будет сохранена defaultMeetingLink, она подставится автоматически.
-  const [meetingLink, setMeetingLink] = useState(userData?.defaultMeetingLink || '');
-  
+  const [meetingUrl, setMeetingUrl] = useState(userData?.defaultMeetingLink || '');
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isTimeFocused, setIsTimeFocused] = useState(false);
 
@@ -41,7 +40,7 @@ export const BookNextSlotModal: React.FC<Props> = ({ student, closeModal }) => {
     }
     
     // Простая валидация ссылки (если она введена, она должна быть похожа на URL)
-    if (meetingLink && !meetingLink.startsWith('http')) {
+    if (meetingUrl.trim() && !/^https?:\/\//i.test(meetingUrl.trim())) {
       toast.error("Meeting link must start with http:// or https://");
       return;
     }
@@ -50,25 +49,27 @@ export const BookNextSlotModal: React.FC<Props> = ({ student, closeModal }) => {
     try {
       if (!user?.uid) throw new Error("User not authenticated");
 
-      // НОВОЕ: Добавляем meetingLink в базу данных урока
-      await addDoc(collection(db, 'lessons'), {
+      const lesson = buildLesson({
         teacherId: user.uid,
+        teacherName: userData?.displayName || user.displayName || 'Teacher',
         studentId: student.id,
         studentName: student.fullName,
-        day: selectedDay,
-        time: selectedTime,
-        meetingLink: meetingLink || '', // Сохраняем ссылку или пустую строку
-        status: 'scheduled',
-        bookedBy: 'teacher', 
-        createdAt: new Date().toISOString(),
+        courseType: (student.language || 'English') + ' Lesson',
+        goal: student.language || 'General',
+        bookedBy: 'teacher',
+        date: nextSlot(selectedDay, selectedTime),
+        meetingUrl,
       });
+      const batch = writeBatch(db);
+      batch.set(doc(collection(db, 'lessons')), lesson);
 
       const relationshipRef = doc(db, 'teacher_students', `${user.uid}_${student.id}`);
-      await setDoc(relationshipRef, {
+      batch.set(relationshipRef, {
         lessonsTogether: increment(1),
         lastLessonDate: new Date().toISOString(),
       }, { merge: true });
 
+      await batch.commit();
       toast.success(`Lesson booked for ${student.fullName}!`);
       closeModal();
     } catch (error) {
@@ -122,8 +123,8 @@ export const BookNextSlotModal: React.FC<Props> = ({ student, closeModal }) => {
             <input 
               type="url"
               className={css.select}
-              value={meetingLink}
-              onChange={(e) => setMeetingLink(e.target.value)}
+              value={meetingUrl}
+              onChange={(e) => setMeetingUrl(e.target.value)}
               placeholder="Meeting link (Zoom, Meet, etc.)"
               style={{ marginBottom: '24px' }}
             />

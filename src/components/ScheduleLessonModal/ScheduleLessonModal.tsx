@@ -1,3 +1,4 @@
+import { buildLesson, calendarSlot } from '../../lesson';
 import React, { useState, useEffect } from 'react';
 import { collection, addDoc } from 'firebase/firestore';
 import { db } from '../../firebase/getFirestore';
@@ -51,7 +52,6 @@ export const ScheduleLessonModal: React.FC<ScheduleLessonModalProps> = ({
   }, [onClose]);
 
   const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const weekDaysShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   const daysInMonth = new Date(
     currentMonth.getFullYear(),
@@ -106,36 +106,17 @@ export const ScheduleLessonModal: React.FC<ScheduleLessonModalProps> = ({
           ? `${userData?.firstName || ''} ${userData?.lastName || ''}`.trim()
           : userData?.displayName || user?.displayName || 'Teacher';
 
-      const [hours, minutes] = selectedTime.split(':').map(Number);
-      const lessonDate = new Date(
-        currentMonth.getFullYear(),
-        currentMonth.getMonth(),
-        selectedDate,
-        hours,
-        minutes,
-        0,
-        0
-      );
-
-      const dayOfWeek = weekDaysShort[lessonDate.getDay()];
-      const monthStr = lessonDate.toLocaleDateString('en-US', { month: 'short' });
-      const formattedDateStr = `${dayOfWeek}, ${monthStr} ${selectedDate} • ${selectedTime}`;
-
-      const newLessonData = {
+      const newLessonData = buildLesson({
+        bookedBy: 'teacher',
+        date: calendarSlot(currentMonth, selectedDate, selectedTime),
         teacherId: user.uid,
         teacherName,
         studentId: selectedStudentId,
         studentName,
         courseType: `${studentLanguage} Lesson`,
-        lessonType: 'Regular Lesson',
-        durationMinutes: 60,
         goal: selectedStudent?.goal || studentLanguage || 'General',
-        meetingUrl: meetingUrl.trim(),
-        startTime: lessonDate.toISOString(),
-        dateStr: formattedDateStr,
-        status: 'scheduled',
-        createdAt: new Date().toISOString(),
-      };
+        meetingUrl,
+      });
 
       const docRef = await addDoc(collection(db, 'lessons'), newLessonData);
       addNewLesson({ id: docRef.id, ...newLessonData });

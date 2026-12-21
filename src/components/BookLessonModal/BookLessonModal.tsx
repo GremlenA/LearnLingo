@@ -1,10 +1,11 @@
+import { buildLesson, nextSlot } from '../../lesson';
 import React, { useEffect, useState } from 'react';
 import { useForm, type SubmitHandler } from "react-hook-form";
 import toast from 'react-hot-toast';
 import css from './BookLessonModal.module.css';
 import closeImg from "../../assets/images/close.svg";
 import { useAuthStore } from '../../store/authStore';
-import { doc, getDoc, setDoc, increment, collection, addDoc } from 'firebase/firestore';
+import { doc, getDoc, writeBatch, increment, collection } from 'firebase/firestore';
 import { db } from '../../firebase/getFirestore';
 
 interface BookLessonProps {
@@ -93,39 +94,25 @@ export const BookLessonModal: React.FC<BookLessonProps> = ({
     try {
       if (!user?.uid) throw new Error("User not found");
 
-      // 1. Создаем запись о самом уроке в коллекции lessons
-      const lessonRef = collection(db, 'lessons');
-      
-      // Формируем красивую строку даты для карточки (например: "Monday • 18:00")
-      const formattedDateStr = selectedDay && selectedTime 
-        ? `${selectedDay.charAt(0).toUpperCase() + selectedDay.slice(1)} • ${selectedTime}`
-        : 'Date not specified';
-
-      await addDoc(lessonRef, {
-        teacherId,
+      const lesson = buildLesson({
+        teacherId, teacherName, teacherAvatarUrl,
         studentId: user.uid,
-        studentName: data.fullName, // Это пойдет в аватарку и имя
+        studentName: data.fullName,
         studentEmail: data.email,
         studentPhone: data.phone,
-        
-        // Поля, которые ждет наша новая LessonCard:
-        courseType: `English • ${selectedReason}`, // Собираем тип курса
-        goal: selectedReason, // Цель студента
-        dateStr: formattedDateStr, // Красивая дата для карточки
-        
-        // ВНИМАНИЕ: Наша логика расписания ожидает статус 'pending' (ожидает подтверждения)
-        status: 'pending', 
-        
-        day: selectedDay || 'Not specified',
-        time: selectedTime || 'Not specified',
-        createdAt: new Date().toISOString(),
+        courseType: `English \u2022 ${selectedReason}`,
+        goal: selectedReason,
+        bookedBy: 'student',
+        date: hasAvailableSlots ? nextSlot(selectedDay, selectedTime) : null,
+        meetingUrl: '',
       });
+      const batch = writeBatch(db);
+      batch.set(doc(collection(db, 'lessons')), lesson);
 
-      // 2. ОБНОВЛЯЕМ СВЯЗЬ: Добавляем студента в список "My Students" к преподавателю
       const relationshipId = `${teacherId}_${user.uid}`;
       const relationshipRef = doc(db, 'teacher_students', relationshipId);
       
-      await setDoc(relationshipRef, {
+      batch.set(relationshipRef, {
         teacherId: teacherId,
         studentId: user.uid,
         lessonsTogether: increment(1),
@@ -136,6 +123,7 @@ export const BookLessonModal: React.FC<BookLessonProps> = ({
         cachedReason: selectedReason
       }, { merge: true }); 
 
+      await batch.commit();
       toast.success('Lesson booked successfully!');
       closeModal();
     } catch (error) {

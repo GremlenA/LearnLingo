@@ -1,3 +1,4 @@
+import type { Review } from '../types';
 import { create } from 'zustand';
 import {
   signInWithPopup,
@@ -33,6 +34,7 @@ export interface UserStats {
 }
 
 export interface UserData {
+  defaultMeetingLink?: string;
   uid: string;
   email: string | null;
   displayName: string | null;
@@ -44,6 +46,10 @@ export interface UserData {
   favorites: string[];
   stats: UserStats;
   hasCompletedOnboarding: boolean;
+  language?: string;
+  currentLevel?: string;
+  specializationLevel?: string;
+  reviews?: Review[];
   nativeLanguage?: string;
   country?: string;
   age?: string | number;
@@ -57,7 +63,6 @@ export interface UserData {
 }
 
 export interface RegisterExtraData extends Partial<UserData> {
-  language?: string;
   level?: string;
   price?: number | string;
 }

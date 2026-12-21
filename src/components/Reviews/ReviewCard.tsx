@@ -1,15 +1,10 @@
 import React from 'react';
 import { FaStar } from 'react-icons/fa';
 import dayjs from 'dayjs';
+import type { Review } from '../../types';
 import css from './ReviewCard.module.css';
 
-export interface ReviewProps {
-  id?: string;
-  authorName: string;
-  rating: number;
-  text: string;
-  createdAt: string | number | Date; // Firebase обычно отдает timestamp
-}
+type ReviewProps = Omit<Review, 'id'>;
 
 export const ReviewCard: React.FC<ReviewProps> = ({ authorName, rating, text, createdAt }) => {
   

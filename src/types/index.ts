@@ -12,3 +12,11 @@ export interface StudentCardData {
   level: string;
   lessonsTogether: number;
 }
+
+export interface Review {
+  id: string;
+  authorName: string;
+  rating: number;
+  text: string;
+  createdAt: string | number | Date;
+}

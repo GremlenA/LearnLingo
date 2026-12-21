@@ -1,4 +1,3 @@
-import React from 'react';
 import { useFormContext } from "react-hook-form";
 import css from "./TeachingPreferencesFields.module.css";
 import { ScheduleGrid } from './ScheduleGrid/ScheduleGrid';
