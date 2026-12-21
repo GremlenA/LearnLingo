@@ -72,3 +72,27 @@ export function readLesson(data: Record<string, unknown>) {
     dateStr: typeof data.dateStr === 'string' ? data.dateStr : legacySlot,
   };
 }
+
+export function nextStudentLesson(lessons: Record<string, unknown>[], now: number) {
+  let nearest;
+  for (const lesson of lessons) {
+    const { status, startTime, teacherId, durationMinutes } = lesson;
+    if (status !== 'confirmed' && status !== 'scheduled' && status !== 'pending') continue;
+    if (typeof teacherId !== 'string' || !teacherId) continue;
+    const start = typeof startTime === 'string' ? Date.parse(startTime)
+      : startTime && typeof startTime === 'object' && 'seconds' in startTime &&
+        typeof startTime.seconds === 'number' ? startTime.seconds * 1000 : NaN;
+    const duration = typeof durationMinutes === 'number' && durationMinutes > 0 ? durationMinutes : 60;
+    const end = start + duration * 60000;
+    if (!Number.isFinite(start) || end <= now || (nearest && start >= nearest.start)) continue;
+    nearest = {
+      teacherId, start, end, duration, status,
+      name: String(lesson.teacherName || 'Teacher'),
+      avatar: String(lesson.teacherAvatarUrl || ''),
+      subject: String(lesson.courseType || lesson.subject || 'Language lesson'),
+      type: String(lesson.lessonType || 'Regular Lesson'),
+      meetingUrl: readLesson(lesson).meetingUrl.trim(),
+    };
+  }
+  return nearest;
+}

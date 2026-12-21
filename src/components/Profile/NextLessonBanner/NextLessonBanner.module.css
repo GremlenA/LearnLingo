@@ -142,3 +142,16 @@
 .rescheduleBtn:hover {
   background-color: #f0e6d0;
 }
+.initials {
+  display: grid;
+  place-items: center;
+  flex: 0 0 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #fff;
+  font-weight: 600;
+}
+
+.statusRow, .actionButtons { flex-wrap: wrap; }
+.joinBtn { text-decoration: none; }
+.textBlock { overflow-wrap: anywhere; }

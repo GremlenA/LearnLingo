@@ -11,7 +11,7 @@ import { useAuthStore } from "./store/authStore.ts";
 import { OnboardingWizard } from "./components/Modals/OnboardingWizard/OnboardingWizard.tsx";
 
 function App() {
-  const { initAuth, user, userData, isLoading } = useAuthStore();
+  const { initAuth, user, userData, isLoading, pendingUser } = useAuthStore();
   
   const shouldShowOnboarding =
     !isLoading && user && userData && userData.hasCompletedOnboarding === false;
@@ -20,7 +20,7 @@ function App() {
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
 
   useEffect(() => {
-    initAuth();
+    return initAuth();
   }, [initAuth]);
 
   return (
@@ -33,7 +33,7 @@ function App() {
       {isRegisterOpen && (
         <Register closeModal={() => setIsRegisterOpen(false)} />
       )}
-      {isLoginOpen && <Login closeModal={() => setIsLoginOpen(false)} />}
+      {(isLoginOpen || pendingUser) && <Login closeModal={() => setIsLoginOpen(false)} />}
 
       <Toaster
         position="top-right"
@@ -76,7 +76,7 @@ function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/teachers" element={<TeachersPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/profile" element={<ProfilePage key={user?.uid} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

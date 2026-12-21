@@ -2,7 +2,7 @@ import type { Review } from '../types';
 import { create } from 'zustand';
 import {
   signInWithPopup,
-  GoogleAuthProvider,
+  signOut,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   onAuthStateChanged,
@@ -12,6 +12,7 @@ import type { User, Unsubscribe } from 'firebase/auth';
 import {
   doc,
   getDoc,
+  runTransaction,
   setDoc,
   updateDoc,
   arrayUnion,
@@ -71,10 +72,12 @@ interface AuthState {
   user: User | null;
   userRole: 'student' | 'teacher' | null;
   userData: UserData | null;
-  googleAccessToken: string | null;
   isLoading: boolean;
-  setUser: (user: User | null) => void;
-  setGoogleToken: (token: string | null) => void;
+  pendingUser: User | null;
+  socialBusy: boolean;
+  loginWithSocial: (provider: 'Google' | 'Facebook') => Promise<boolean>;
+  finishSocialSignup: (role: UserData['role']) => Promise<void>;
+  cancelSocialSignup: () => Promise<void>;
   updateUserData: (newData: Partial<UserData>) => void;
   registerWithEmail: (
     email: string,
@@ -84,8 +87,6 @@ interface AuthState {
     extraData?: RegisterExtraData
   ) => Promise<void>;
   loginWithEmail: (email: string, pass: string) => Promise<void>;
-  loginWithGoogle: (roleForNewUser?: 'student' | 'teacher') => Promise<void>;
-  loginWithFacebook: (roleForNewUser?: 'student' | 'teacher') => Promise<void>;
   checkUserRole: (uid: string) => Promise<void>;
   initAuth: () => Unsubscribe;
   addToFavorites: (teacherId: string) => Promise<void>;
@@ -126,21 +127,16 @@ const createDefaultUserData = (
   };
 };
 
-const createTeacherCardIfNeeded = async (
-  uid: string,
+const teacherCard = (
   name: string,
   extraData: RegisterExtraData = {},
   photoURL?: string | null
 ) => {
-  const teacherRef = doc(db, 'teachers', uid);
-  const existing = await getDoc(teacherRef);
-  if (existing.exists()) return;
-
   const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(
     name || 'Teacher'
   )}&background=FBE9BA&color=121417&size=128&bold=true`;
 
-  await setDoc(teacherRef, {
+  return {
     name: extraData.firstName || name.split(' ')[0] || 'Teacher',
     surname: extraData.lastName || name.split(' ').slice(1).join(' ') || '',
     languages: extraData.language ? [extraData.language] : ['English'],
@@ -153,18 +149,19 @@ const createTeacherCardIfNeeded = async (
     experience:
       'New teacher on the platform. Ready to help you achieve your goals!',
     conditions: ['First lesson is free'],
-  });
+  };
+};
+
+const emptySession = { user: null, userRole: null, userData: null, pendingUser: null };
+const profileSession = (user: User, data: UserData) => {
+  if (data.role !== 'teacher' && data.role !== 'student') throw new Error('Missing profile role');
+  return { user, userRole: data.role, userData: data, pendingUser: null };
 };
 
 export const useAuthStore = create<AuthState>((set, get) => ({
-  user: null,
-  userRole: null,
-  userData: null,
-  googleAccessToken: null,
+  ...emptySession,
   isLoading: true,
-
-  setUser: (user) => set({ user }),
-  setGoogleToken: (token) => set({ googleAccessToken: token }),
+  socialBusy: false,
 
   updateUserData: (newData) =>
     set((state) => ({
@@ -176,7 +173,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const userDoc = await getDoc(doc(db, 'users', uid));
       if (userDoc.exists()) {
         const data = userDoc.data() as UserData;
-        set({ userRole: data.role, userData: data });
+        if (auth.currentUser?.uid === uid) set(profileSession(auth.currentUser, data));
       }
     } catch (error) {
       console.error('Ошибка при получении данных пользователя:', error);
@@ -203,7 +200,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     await setDoc(doc(db, 'users', user.uid), userDataToSave);
 
     if (role === 'teacher') {
-      await createTeacherCardIfNeeded(user.uid, name, extraData, user.photoURL);
+      const ref = doc(db, 'teachers', user.uid);
+      if (!(await getDoc(ref)).exists()) await setDoc(ref, teacherCard(name, extraData, user.photoURL));
     }
 
     set({
@@ -223,88 +221,98 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     await get().checkUserRole(userCredential.user.uid);
   },
 
-  loginWithGoogle: async (roleForNewUser = 'student') => {
-    const result = await signInWithPopup(auth, googleProvider);
-    const user = result.user;
-
-    const credential = GoogleAuthProvider.credentialFromResult(result);
-    const token = credential?.accessToken || null;
-
-    const userDocRef = doc(db, 'users', user.uid);
-    const userDoc = await getDoc(userDocRef);
-
-    if (!userDoc.exists()) {
-      const dataToSave = createDefaultUserData(user, roleForNewUser);
-      await setDoc(userDocRef, dataToSave);
-
-      if (roleForNewUser === 'teacher') {
-        await createTeacherCardIfNeeded(
-          user.uid,
-          user.displayName || 'Teacher',
-          {},
-          user.photoURL
-        );
+  loginWithSocial: async (provider) => {
+    if (get().socialBusy || get().pendingUser) throw new Error('Sign-in already in progress');
+    set({ socialBusy: true });
+    let signedIn: User | undefined;
+    try {
+      const result = await signInWithPopup(auth, provider === 'Google' ? googleProvider : facebookProvider);
+      signedIn = result.user;
+      const snapshot = await getDoc(doc(db, 'users', signedIn.uid));
+      if (auth.currentUser !== signedIn) throw new Error('Session changed');
+      if (!snapshot.exists()) {
+        set({ ...emptySession, pendingUser: signedIn });
+        return false;
       }
-
-      set({
-        user,
-        userRole: roleForNewUser,
-        userData: dataToSave,
-        googleAccessToken: token,
-      });
-    } else {
-      const data = userDoc.data() as UserData;
-      set({
-        user,
-        userRole: data.role,
-        userData: data,
-        googleAccessToken: token,
-      });
+      set(profileSession(signedIn, snapshot.data() as UserData));
+      return true;
+    } catch (error) {
+      if (signedIn && auth.currentUser === signedIn) {
+        set(emptySession);
+        await signOut(auth);
+      }
+      throw error;
+    } finally {
+      set({ socialBusy: false, isLoading: false });
     }
   },
 
-  loginWithFacebook: async (roleForNewUser = 'student') => {
-    const result = await signInWithPopup(auth, facebookProvider);
-    const user = result.user;
+  finishSocialSignup: async (role) => {
+    const user = get().pendingUser;
+    if (!user || get().socialBusy || auth.currentUser !== user) throw new Error('Session changed');
+    set({ socialBusy: true });
+    try {
+      const ref = doc(db, 'users', user.uid);
+      const data = await runTransaction(db, async (tx) => {
+        // Another tab may have completed signup while the role picker was open.
+        const existing = await tx.get(ref);
+        if (existing.exists()) return existing.data() as UserData;
+        const profile = createDefaultUserData(user, role);
+        if (role === 'teacher') {
+          const card = doc(db, 'teachers', user.uid);
+          if (!(await tx.get(card)).exists()) {
+            tx.set(card, teacherCard(user.displayName || 'Teacher', {}, user.photoURL));
+          }
+        }
+        tx.set(ref, profile);
+        return profile;
+      });
+      if (auth.currentUser !== user) throw new Error('Session changed');
+      set(profileSession(user, data));
+    } finally {
+      set({ socialBusy: false });
+    }
+  },
 
-    const userDocRef = doc(db, 'users', user.uid);
-    const userDoc = await getDoc(userDocRef);
-
-    if (!userDoc.exists()) {
-      const dataToSave = createDefaultUserData(user, roleForNewUser);
-      await setDoc(userDocRef, dataToSave);
-
-      if (roleForNewUser === 'teacher') {
-        await createTeacherCardIfNeeded(
-          user.uid,
-          user.displayName || 'Teacher',
-          {},
-          user.photoURL
-        );
-      }
-
-      set({ user, userRole: roleForNewUser, userData: dataToSave });
-    } else {
-      const data = userDoc.data() as UserData;
-      set({ user, userRole: data.role, userData: data });
+  cancelSocialSignup: async () => {
+    if (get().socialBusy || !get().pendingUser) return;
+    set({ socialBusy: true });
+    try {
+      await signOut(auth);
+      set(emptySession);
+    } finally {
+      set({ socialBusy: false });
     }
   },
 
   initAuth: () => {
-    return onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        set({ user });
-        await get().checkUserRole(user.uid);
-      } else {
-        set({
-          user: null,
-          userRole: null,
-          userData: null,
-          googleAccessToken: null,
-        });
+    let active = true;
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        set({ ...emptySession, isLoading: false });
+        return;
       }
-      set({ isLoading: false });
+      // The popup handler owns the profile read during interactive sign-in.
+      if (get().socialBusy || get().pendingUser === user || get().user === user) return;
+      set({ ...emptySession, isLoading: true });
+      try {
+        const snapshot = await getDoc(doc(db, 'users', user.uid));
+        if (!active || auth.currentUser !== user) return;
+        if (snapshot.exists()) {
+          set(profileSession(user, snapshot.data() as UserData));
+        } else if (user.providerData.some(p => p.providerId === 'google.com' || p.providerId === 'facebook.com')) {
+          set({ pendingUser: user });
+        }
+      } catch (error) {
+        console.error('Could not restore profile', error);
+      } finally {
+        if (active && auth.currentUser === user) set({ isLoading: false });
+      }
     });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   },
 
   addToFavorites: async (teacherId: string) => {

@@ -197,3 +197,22 @@ display: flex;
   box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.04); 
   background-color: #f3f3f3;
 }
+.roleButton {
+  background: #fbf4e4;
+  color: #121417;
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.roleButton:hover, .roleButton:focus-visible {
+  background: #f4c550;
+}
+
+.popUp button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
