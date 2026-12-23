@@ -1,0 +1,23 @@
+﻿
+.presence-avatar {
+  display: flex;
+  position: relative;
+  flex: none;
+}
+
+.presence-dot {
+  position: absolute;
+  top: 14%;
+  right: 14%;
+  transform: translate(50%, -50%);
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #969ba3;
+}
+
+.presence-dot[data-online="true"] {
+  background: #38cd3e;
+}

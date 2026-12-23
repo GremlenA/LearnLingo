@@ -1,3 +1,4 @@
+import { PresenceAvatar } from '../PresenceAvatar';
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { doc, updateDoc } from "firebase/firestore";
@@ -106,15 +107,17 @@ export const StudentLessonCard: React.FC<StudentLessonCardProps> = ({
     <>
       <div className={css.cardWrapper}>
         <div className={css.infoSection}>
-          {teacherAvatarUrl ? (
-            <img
-              src={teacherAvatarUrl}
-              alt={teacherName}
-              className={css.avatarImg}
-            />
-          ) : (
-            <div className={css.avatar}>{initials}</div>
-          )}
+          <PresenceAvatar uid={lesson.teacherId}>
+            {teacherAvatarUrl ? (
+              <img
+                src={teacherAvatarUrl}
+                alt={teacherName}
+                className={css.avatarImg}
+              />
+            ) : (
+              <div className={css.avatar}>{initials}</div>
+            )}
+          </PresenceAvatar>
 
           <div className={css.textDetails}>
             <h4 className={css.teacherName}>{teacherName}</h4>

@@ -1,3 +1,4 @@
+import { PresenceAvatar } from '../PresenceAvatar';
 import React, { useState } from 'react';
 import { useTeacherStore } from '../../store/teacherStore';
 import { RescheduleLessonModal } from '../RescheduleLessonModal/RescheduleLessonModal';
@@ -93,7 +94,9 @@ export const LessonCard: React.FC<LessonCardProps> = ({ lesson }) => {
     <>
       <div className={css.cardWrapper}>
         <div className={css.infoSection}>
-          <div className={css.avatar}>{initials}</div>
+          <PresenceAvatar uid={lesson.studentId}>
+            <div className={css.avatar}>{initials}</div>
+          </PresenceAvatar>
           <div className={css.textDetails}>
             <h4 className={css.studentName}>{studentName}</h4>
             <span className={css.courseType}>{courseType}</span>

@@ -1,3 +1,4 @@
+import { usePublishPresence } from './firebase/presence';
 import { useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { HomePage } from "./pages/Home/HomePage.tsx";
@@ -13,6 +14,8 @@ import { OnboardingWizard } from "./components/Modals/OnboardingWizard/Onboardin
 function App() {
   const { initAuth, user, userData, isLoading, pendingUser } = useAuthStore();
   
+  usePublishPresence(user?.uid);
+
   const shouldShowOnboarding =
     !isLoading && user && userData && userData.hasCompletedOnboarding === false;
     

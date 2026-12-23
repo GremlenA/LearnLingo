@@ -1,3 +1,4 @@
+import { PresenceAvatar } from '../../PresenceAvatar';
 import React, { useRef, useState } from "react";
 import { useFormContext } from "react-hook-form"; 
 import css from "./PersonalInfoFields.module.css";
@@ -34,12 +35,12 @@ export const PersonalInfoFields = () => {
       
       {/* --- Секция Аватара --- */}
       <div className={css.avatarSection}>
-        <div className={css.avatarWrapper}>
+        <PresenceAvatar uid={user?.uid} className={css.avatarWrapper}>
           <img className={css.avatar} src={displayAvatar} alt={userName} />
           <button className={css.cameraBtn} type="button" onClick={handleCameraClick}>
             <img src={CameraIcon} alt="Camera" width={16} height={16} />
           </button>
-        </div>
+        </PresenceAvatar>
 
         <div className={css.avatarActions}>
           <button type="button" className={css.uploadBtn} onClick={handleCameraClick}>

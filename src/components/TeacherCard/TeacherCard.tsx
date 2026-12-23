@@ -1,3 +1,4 @@
+import { PresenceAvatar } from '../PresenceAvatar';
 import { matchesLevel, type Teacher } from '../../teacher';
 import { useState } from "react";
 import css from "./TeacherCard.module.css";
@@ -63,13 +64,13 @@ export const TeacherCard = ({
   return (
     <div className={css.card}>
 
-      <div className={css.avatarWrapper}>
+      <PresenceAvatar uid={id} className={css.avatarWrapper}>
         <img
           className={css.avatar}
           src={avatar_url}
           alt={`${name} ${surname}`}
         />
-      </div>
+      </PresenceAvatar>
 
       <div className={css.contentWrapper}>
 

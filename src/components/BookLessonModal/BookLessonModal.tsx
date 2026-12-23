@@ -1,3 +1,4 @@
+import { PresenceAvatar } from '../PresenceAvatar';
 import { saveLesson } from '../../api/saveLesson';
 import { lessonOptions } from '../../constants/learningOptions';
 import { LessonFields } from '../LessonFields';
@@ -134,7 +135,9 @@ export const BookLessonModal: React.FC<BookLessonProps> = ({
         </p>
 
         <div className={css.teacherInfo}>
-          <img src={teacherAvatarUrl} alt={teacherName} className={css.teacherAvatar} />
+          <PresenceAvatar uid={teacherId}>
+            <img src={teacherAvatarUrl} alt={teacherName} className={css.teacherAvatar} />
+          </PresenceAvatar>
           <div>
             <p className={css.teacherLabel}>Your teacher</p>
             <p className={css.teacherName}>{teacherName}</p>

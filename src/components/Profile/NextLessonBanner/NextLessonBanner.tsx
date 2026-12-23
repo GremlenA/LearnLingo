@@ -1,3 +1,4 @@
+import { PresenceAvatar } from '../../PresenceAvatar';
 ﻿import { useEffect, useState } from 'react';
 import { collection, doc, onSnapshot, query, where } from 'firebase/firestore';
 import { db } from '../../../firebase/getFirestore';
@@ -32,11 +33,13 @@ function TeacherInfo({ lesson }: { lesson: NonNullable<ReturnType<typeof nextStu
 
   return (
     <div className={css.teacherInfo}>
-      {avatar ? <img src={avatar} alt="" className={css.avatar} /> : (
-        <span className={css.initials} aria-hidden="true">
-          {name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()}
-        </span>
-      )}
+      <PresenceAvatar uid={lesson.teacherId}>
+        {avatar ? <img src={avatar} alt="" className={css.avatar} /> : (
+          <span className={css.initials} aria-hidden="true">
+            {name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()}
+          </span>
+        )}
+      </PresenceAvatar>
       <div className={css.textBlock}>
         <h3>{name}</h3>
         <p className={css.subject}>{lesson.subject}</p>

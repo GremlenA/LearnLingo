@@ -1,3 +1,4 @@
+import { PresenceAvatar } from '../PresenceAvatar';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuthStore } from '../../store/authStore';
 import { useTeacherStore } from '../../store/teacherStore';
@@ -208,7 +209,9 @@ export const NextLessonCard: React.FC = () => {
         </div>
 
         <div className={css.studentRow}>
-          <div className={css.initials}>{getInitials(studentName)}</div>
+          <PresenceAvatar uid={nearestLesson.studentId}>
+            <div className={css.initials}>{getInitials(studentName)}</div>
+          </PresenceAvatar>
           <div className={css.info}>
             <h3 className={css.studentName}>{studentName}</h3>
             <p className={css.courseSubtitle}>{subtitle}</p>

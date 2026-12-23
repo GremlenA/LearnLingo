@@ -1,3 +1,4 @@
+import { PresenceAvatar } from '../../PresenceAvatar';
 import React, { useRef, useState } from 'react';
 import css from "./UserInfoCard.module.css";
 import { useAuthStore } from '../../../store/authStore';
@@ -54,7 +55,7 @@ export const UserInfoCard: React.FC<UserInfoProps> = ({ onEditClick }) => {
 
     return (
        <div className={css.cardWrapper}>
-          <div className={css.avatarWrapper}>
+          <PresenceAvatar uid={user?.uid} className={css.avatarWrapper}>
               <img className={css.avatar} src={displayAvatar} alt={fullName}/>
               <button className={css.cameraBtn} type="button" onClick={handleCameraClick}>
                 <img src={CameraIcon} alt="CameraIcon" width={16} height={16}/>
@@ -66,7 +67,7 @@ export const UserInfoCard: React.FC<UserInfoProps> = ({ onEditClick }) => {
                   style={{ display: 'none' }}
                   accept="image/png, image/jpeg, image/jpg, image/webp"
               />
-          </div>
+          </PresenceAvatar>
 
           <div className={css.infoWrapper}>
             <div className={css.nameRow}>

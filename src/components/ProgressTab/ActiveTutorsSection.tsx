@@ -1,3 +1,4 @@
+import { PresenceAvatar } from '../PresenceAvatar';
 import { useState } from 'react';
 import css from './ProgressTab.module.css';
 import { useActiveTutors, type ActiveTutor } from '../../hooks/useActiveTutors';
@@ -61,7 +62,7 @@ export const ActiveTutorsSection = () => {
           return (
             <div key={tutor.id} className={css.tutorCard}>
               <div className={css.tutorHeader}>
-                <div className={css.tutorAvatarWrapper}>
+                <PresenceAvatar uid={tutor.id} className={css.tutorAvatarWrapper}>
                   {tutor.avatar_url ? (
                     <img
                       className={css.tutorAvatar}
@@ -76,8 +77,7 @@ export const ActiveTutorsSection = () => {
                       {initials}
                     </div>
                   )}
-                  <span className={css.onlineDot} aria-label="Online" />
-                </div>
+                </PresenceAvatar>
 
                 <div className={css.tutorInfo}>
                   <h3 className={css.tutorName}>{fullName}</h3>

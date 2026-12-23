@@ -1,3 +1,4 @@
+import { PresenceAvatar } from '../../PresenceAvatar';
 import React, { useState } from 'react';
 import css from './StudentCard.module.css';
 import type { StudentCardData } from '../../../types';
@@ -24,14 +25,13 @@ export const StudentCard: React.FC<StudentCardProps> = ({ student }) => {
     <>
       <div className={css.card}>
         <div className={css.header}>
-          <div className={css.avatarWrapper}>
+          <PresenceAvatar uid={student.id} className={css.avatarWrapper}>
             {student.avatarUrl ? (
               <img src={student.avatarUrl} alt={student.fullName} className={css.avatar} />
             ) : (
               <div className={css.avatarFallback}>{initials}</div>
             )}
-            <span className={css.onlineDot}></span>
-          </div>
+          </PresenceAvatar>
 
           <div className={css.info}>
             <h3 className={css.name}>{student.fullName}</h3>
